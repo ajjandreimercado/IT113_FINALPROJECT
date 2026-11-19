@@ -23,20 +23,25 @@ included on purpose so false positives in [[Evaluation]] carry a realistic cost.
 
 | label | source_file | rows |
 |---|---|---|
-| 1 (phishing) | `phishing-2024` | 378 |
+| 1 (phishing) | `phishing-2024` | 382 |
 | 0 (legitimate) | `20030228_easy_ham_2.tar.bz2` | 1,389 |
 | 0 (legitimate) | `20030228_hard_ham.tar.bz2` | 248 |
-| **total** | | **2,015** |
+| **total** | | **2,019** |
 
-Class balance: 378 phishing / 1,637 legitimate = **18.76 % positive**.
+Class balance: 382 phishing / 1,637 legitimate = **18.92 % positive**.
 
-Messages parsed but dropped by the loader: `pseudo_message` 1, `empty_body` 0, `duplicate_text` 37
-(2,053 parsed → 2,015 retained). `tests/test_corpus.py::test_frozen_corpus_counts_match_provenance`
+Messages parsed but dropped by the loader: `pseudo_message` 1, `empty_body` 0, `duplicate_text` 33
+(2,053 parsed → 2,019 retained). `tests/test_corpus.py::test_frozen_corpus_counts_match_provenance`
 asserts these counts, so silent drift in the corpus or the parser fails the suite.
 
 ## What the loader keeps, and why
 
 Only **Subject + message body** reach `data/processed/corpus.csv`. Every other header is discarded.
+
+In HTML-only messages the `href` and `src` targets are extracted and appended to the body text
+before tags are stripped. Without that step the de-tagger deleted exactly the artifact that makes
+a phishing mail phishing: the measured URL-bearing share of the phishing class rose from 32.8 %
+to 81.2 % once link targets were preserved.
 
 The benign class is from 2003 and the phishing class from 2024, so header fields (`Received` chains,
 `MIME-Version`, `X-Spam-*` scanner stamps, `Date`) would let a classifier separate *eras* rather than

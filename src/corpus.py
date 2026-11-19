@@ -49,7 +49,7 @@ SKIP_BASENAMES = {"cmds"}
 # Pine/IMAP folders begin with a fake message holding folder bookkeeping.
 PSEUDO_SUBJECT = "FOLDER INTERNAL DATA"
 
-COLUMNS = ["text", "label", "source_file", "message_id"]
+COLUMNS = ["text", "label", "source_file", "message_id", "subject"]
 
 
 def fetch(dest: Path = RAW_DIR) -> dict[str, str]:
@@ -81,12 +81,19 @@ def _decode(payload: bytes, charset: str | None) -> str:
     return payload.decode("latin-1", errors="replace")
 
 
+LINK_ATTR = re.compile(r"""(?i)(?:href|src)\s*=\s*["']?([^"'\s>]+)""")
+
+
 def _strip_html(markup: str) -> str:
     # ponytail: regex de-tagging, not a parser. Enough for bag-of-words features;
-    # upgrade to an HTML parser only if M2 needs structural features (forms, hrefs).
+    # upgrade to an HTML parser only if M2 needs structural features (forms, nesting).
     without_code = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", markup)
+    # Link and image targets are extracted before de-tagging: in HTML phishing the
+    # payload lives in href/src, while the visible anchor text says "click here".
+    # Dropping them would hide the corpus's most security-relevant feature.
+    targets = " ".join(LINK_ATTR.findall(without_code))
     text = re.sub(r"(?s)<[^>]+>", " ", without_code)
-    return html.unescape(text)
+    return html.unescape(f"{text}\n{targets}" if targets else text)
 
 
 def _body(message) -> str:
@@ -132,6 +139,9 @@ def _extract(message, source_file: str, position: int) -> tuple[dict | None, str
         "text": f"{subject}\n\n{body}".strip(),
         "source_file": source_file,
         "message_id": message_id or f"{source_file}#{position}",
+        # Kept beside `text` for citation and subject-level stats; `text` already
+        # contains it, so model input is unchanged.
+        "subject": subject.strip(),
     }, None
 
 

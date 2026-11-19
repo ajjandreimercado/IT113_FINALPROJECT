@@ -1,0 +1,71 @@
+{
+  "generated_on": "2026-11-20",
+  "corpus_csv": "data/processed/corpus.csv",
+  "rows": 2019,
+  "messages_parsed": 2053,
+  "dropped_by_reason": {
+    "pseudo_message": 1,
+    "empty_body": 0,
+    "duplicate_text": 33
+  },
+  "rows_by_source": {
+    "20030228_easy_ham_2.tar.bz2": 1389,
+    "20030228_hard_ham.tar.bz2": 248,
+    "phishing-2024": 382
+  },
+  "per_class": {
+    "legitimate": {
+      "rows": 1637,
+      "share": 0.8108,
+      "length": {
+        "chars": {
+          "min": 87,
+          "q25": 735.0,
+          "median": 1212.0,
+          "q75": 2284.0,
+          "max": 194844
+        },
+        "words": {
+          "min": 9,
+          "q25": 106.0,
+          "median": 183.0,
+          "q75": 344.0,
+          "max": 14890
+        }
+      },
+      "subject_missing": 4,
+      "url_bearing": 1585,
+      "url_bearing_share": 0.9682
+    },
+    "phishing": {
+      "rows": 382,
+      "share": 0.1892,
+      "length": {
+        "chars": {
+          "min": 38,
+          "q25": 519.0,
+          "median": 955.0,
+          "q75": 2183.75,
+          "max": 184977
+        },
+        "words": {
+          "min": 4,
+          "q25": 48.25,
+          "median": 76.5,
+          "q75": 117.0,
+          "max": 1929
+        }
+      },
+      "subject_missing": 1,
+      "url_bearing": 310,
+      "url_bearing_share": 0.8115
+    }
+  },
+  "defects_found": [
+    "33 duplicate message bodies removed (repeated phishing campaigns and resent list mail)",
+    "1 non-email pseudo-message removed (Pine/IMAP folder bookkeeping entry)",
+    "5 messages carry no Subject line",
+    "class imbalance: the positive class is the minority, so accuracy alone is misleading",
+    "benign and phishing classes come from different collectors and different years (2003 vs 2024); headers are discarded to limit the shortcut, style drift remains"
+  ]
+}
