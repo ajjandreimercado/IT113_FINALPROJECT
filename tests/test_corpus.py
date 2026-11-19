@@ -131,7 +131,10 @@ def test_both_classes_present_and_labels_binary(raw_dir):
 
 def test_required_columns_for_citation(raw_dir):
     df = corpus.load(raw_dir, MANIFEST)
-    assert list(df.columns) == ["text", "label", "source_file", "message_id"]
+    assert list(df.columns) == ["text", "label", "source_file", "message_id", "subject"]
+    assert df[df["message_id"] == "phish-1@example.invalid"].iloc[0]["subject"] == (
+        "Urgent: verify your account"
+    )
     assert df["message_id"].notna().all()
     assert (df["message_id"].str.len() > 0).all()
     assert df["source_file"].isin(MANIFEST).all()
@@ -159,6 +162,25 @@ def test_html_only_message_is_kept_as_text(raw_dir):
     text = row.iloc[0]["text"]
     assert "Pay now or service stops" in " ".join(text.split())
     assert "<b>" not in text
+
+
+def test_html_link_targets_survive_tag_stripping(raw_dir):
+    """The malicious link is the point of a phishing mail — de-tagging must not eat it."""
+    mbox = raw_dir / "linky.mbox"
+    mbox.write_text(
+        html_only_message(
+            "Account on hold",
+            '<html><body><a href="http://login.secure-paypa1.example.invalid/verify">'
+            'Click here to verify</a><img src="http://track.example.invalid/pixel.gif"></body></html>',
+            "linky-1@example.invalid",
+        ),
+        encoding="utf-8",
+    )
+    text = corpus.load(raw_dir, {"linky.mbox": 1}).iloc[0]["text"]
+    assert "login.secure-paypa1.example.invalid/verify" in text
+    assert "track.example.invalid/pixel.gif" in text
+    assert "Click here to verify" in text
+    assert "<a href" not in text
 
 
 def test_multipart_prefers_plain_text(raw_dir):
@@ -275,9 +297,9 @@ def test_frozen_corpus_counts_match_provenance():
     assert counts == {
         (0, "20030228_easy_ham_2.tar.bz2"): 1389,
         (0, "20030228_hard_ham.tar.bz2"): 248,
-        (1, "phishing-2024"): 378,
+        (1, "phishing-2024"): 382,
     }
-    assert len(frame) == 2015
+    assert len(frame) == 2019
 
 
 def test_csv_is_written_when_out_path_given(raw_dir, tmp_path):
