@@ -10,6 +10,7 @@ scripts/probe.py against gitignored raw data).
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,35 @@ def test_forged_thread_figures_are_cited(artifacts):
     assert f"{share:.1f} %" in report
     legit_share = legitimate["without_thread_headers"] / legitimate["reply_prefix"] * 100
     assert f"{legitimate['without_thread_headers']} ({legit_share:.1f} %)" in report
+
+
+def test_every_quoted_message_id_exists_in_the_corpus(artifacts):
+    """A citation a grader cannot verify is worse than no citation.
+
+    Review found one cited id with a wrong TLD (`@cyclesmith.biz` for `.bike`);
+    this closes that class of typo.
+    """
+    report, _, _ = artifacts
+    csv = ROOT / "data" / "processed" / "corpus.csv"
+    if not csv.exists():
+        pytest.skip("run `python -m scripts.explore` first")
+    import pandas as pd
+
+    known = set(pd.read_csv(csv, keep_default_na=False)["message_id"])
+    # Message ids contain no slashes; the exclusion keeps quoted URLs out.
+    quoted = set(re.findall(r"`([^`\s/]+@[^`\s/]+|phishing-2024#\d+)`", report))
+    # Ids shortened with an ellipsis in prose are checked by prefix.
+    unknown = []
+    for cited in quoted:
+        if cited in known:
+            continue
+        stem = cited.rstrip(".")
+        if stem.endswith("..") or cited.endswith("..."):
+            prefix = cited.rstrip(".")
+            if any(k.startswith(prefix) for k in known):
+                continue
+        unknown.append(cited)
+    assert not unknown, f"cited message ids not present in the corpus: {unknown}"
 
 
 def test_drop_accounting_is_cited(artifacts):

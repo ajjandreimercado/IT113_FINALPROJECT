@@ -1,68 +1,68 @@
 {
   "generated_on": "2026-11-20",
   "corpus_csv": "data/processed/corpus.csv",
-  "rows": 2019,
+  "rows": 2024,
   "messages_parsed": 2053,
   "dropped_by_reason": {
     "pseudo_message": 1,
     "empty_body": 0,
-    "duplicate_text": 33
+    "duplicate_text": 28
   },
   "rows_by_source": {
     "20030228_easy_ham_2.tar.bz2": 1389,
-    "20030228_hard_ham.tar.bz2": 248,
-    "phishing-2024": 382
+    "20030228_hard_ham.tar.bz2": 250,
+    "phishing-2024": 385
   },
   "per_class": {
     "legitimate": {
-      "rows": 1637,
-      "share": 0.8108,
+      "rows": 1639,
+      "share": 0.8098,
       "length": {
         "chars": {
           "min": 87,
-          "q25": 735.0,
-          "median": 1212.0,
-          "q75": 2284.0,
+          "q25": 757.5,
+          "median": 1226.0,
+          "q75": 2448.0,
           "max": 194844
         },
         "words": {
           "min": 9,
-          "q25": 106.0,
-          "median": 183.0,
-          "q75": 344.0,
+          "q25": 108.0,
+          "median": 188.0,
+          "q75": 348.5,
           "max": 14890
         }
       },
       "subject_missing": 4,
-      "url_bearing": 1585,
-      "url_bearing_share": 0.9682
+      "url_bearing": 1589,
+      "url_bearing_share": 0.9695
     },
     "phishing": {
-      "rows": 382,
-      "share": 0.1892,
+      "rows": 385,
+      "share": 0.1902,
       "length": {
         "chars": {
-          "min": 38,
-          "q25": 519.0,
-          "median": 955.0,
-          "q75": 2183.75,
+          "min": 91,
+          "q25": 671.0,
+          "median": 1188.0,
+          "q75": 2564.0,
           "max": 184977
         },
         "words": {
-          "min": 4,
-          "q25": 48.25,
-          "median": 76.5,
-          "q75": 117.0,
+          "min": 11,
+          "q25": 55.0,
+          "median": 84.0,
+          "q75": 121.0,
           "max": 1929
         }
       },
       "subject_missing": 1,
-      "url_bearing": 310,
-      "url_bearing_share": 0.8115
+      "url_bearing": 334,
+      "url_bearing_share": 0.8675
     }
   },
   "defects_found": [
-    "33 duplicate message bodies removed (repeated phishing campaigns and resent list mail)",
+    "28 duplicate message bodies removed (repeated phishing campaigns and resent list mail)",
     "1 non-email pseudo-message removed (Pine/IMAP folder bookkeeping entry)",
     "5 messages carry no Subject line",
     "class imbalance: the positive class is the minority, so accuracy alone is misleading",

@@ -83,6 +83,11 @@ def _decode(payload: bytes, charset: str | None) -> str:
 
 LINK_ATTR = re.compile(r"""(?i)(?:href|src)\s*=\s*["']?([^"'\s>]+)""")
 
+# A text/plain part shorter than this fraction of the de-tagged HTML part is
+# treated as a decoy rather than as the message. Any threshold separating a
+# one-token stub from a multi-kilobyte payload works; 0.4 is deliberately loose.
+STUB_PLAIN_RATIO = 0.4
+
 
 def _strip_html(markup: str) -> str:
     # ponytail: regex de-tagging, not a parser. Enough for bag-of-words features;
@@ -111,6 +116,13 @@ def _body(message) -> str:
             plain = _decode(payload, part.get_content_charset())
         elif content_type == "text/html" and markup is None:
             markup = _decode(payload, part.get_content_charset())
+    if plain is not None and markup is not None:
+        stripped = _strip_html(markup)
+        # multipart/alternative decoy: phishing often ships a one-token text/plain
+        # part ("normal", ".") beside the real HTML payload. Preferring the plain
+        # part would keep the decoy and discard the message.
+        if len(plain.strip()) < STUB_PLAIN_RATIO * len(stripped.strip()):
+            return stripped
     if plain is not None:
         return plain
     if markup is not None:

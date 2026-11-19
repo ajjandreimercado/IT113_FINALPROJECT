@@ -35,11 +35,16 @@ PATTERNS: dict[str, str] = {
         r"|\bpassword (?:expired|expiration|validation|reset)\b"
         r"|\b(?:disk quota|mailbox (?:storage )?(?:full|quota))\b"
     ),
-    "urgency_authority_pretext": (
+    "urgency_deadline_pressure": (
         r"\b(?:urgent(?:ly)?|immediately|right away|asap|within \d+ ?(?:hours?|hrs?|days?)|"
         r"final (?:warning|notice|reminder)|last warning|action required|"
         r"will be (?:suspended|terminated|closed|deactivated|deleted)|"
         r"expire[sd]?|expiring|overdue)\b"
+    ),
+    "authority_impersonation": (
+        r"\b(?:hr department|human resources department|help ?desk|it (?:support|department|"
+        r"helpdesk|service ?desk)|system(?:s)? administrator|payroll department|"
+        r"security team|account team|billing department)\b"
     ),
     "brand_impersonation": (
         r"\b(?:paypal|amazon|prime video|microsoft|office ?365|outlook|onedrive|sharepoint|"
@@ -56,8 +61,10 @@ PATTERNS: dict[str, str] = {
         r"tracking (?:number|code|id))\b"
     ),
     "invoice_payment_fraud": (
-        r"\b(?:invoice|remittance|purchase order|payment (?:receipt|received|advice|advce)|"
-        r"wire transfer|bank (?:details|transfer)|swift code|billing (?:statement|service))\b"
+        r"\b(?:invoices?|remittances?|purchase orders?|"
+        r"payment (?:receipts?|received|advices?|advce)|"
+        r"wire transfers?|bank (?:details|transfers?)|swift code|"
+        r"billing (?:statements?|service))"
     ),
     "callback_lure_phone_number": (
         r"(?:\bcall (?:us|now|immediately|our|this)\b|toll[- ]?free|helpline|"
@@ -66,9 +73,10 @@ PATTERNS: dict[str, str] = {
     ),
     "lookalike_or_opaque_link": (
         r"https?://\d{1,3}(?:\.\d{1,3}){3}"
-        r"|https?://[^\s\"'<>]*(?:secure[-.]|[-.]secure|verify|login|signin|account|"
-        r"update|billing)[^\s\"'<>]*"
-        r"|https?://[^\s\"'<>]*\.(?:xyz|top|buzz|click|icu|cfd|sbs|ru|cn|tk|monster)\b"
+        r"|https?://[^/\s\"'<>]*(?:secure[-.]|[-.]secure|verify|login|signin|account|"
+        r"update|billing)[^/\s\"'<>]*"
+        r"|https?://[^/\s\"'<>]*\.(?:xyz|top|buzz|click|icu|cfd|sbs|ru|cn|tk|monster)"
+        r"(?=[:/?\#\s\"'<>]|$)"
     ),
 }
 

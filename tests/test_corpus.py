@@ -189,6 +189,38 @@ def test_multipart_prefers_plain_text(raw_dir):
     assert "release notes and talks" in text
 
 
+def test_stub_plain_part_does_not_hide_the_html_payload(raw_dir):
+    """multipart/alternative phishing often ships a one-word text/plain decoy."""
+    payload = (
+        "<html><body><p>Your Prime membership payment failed. "
+        + "Confirm your billing details to avoid interruption. " * 40
+        + '<a href="http://billing.prime-renew.example.invalid/verify">Confirm now</a>'
+        + "</p></body></html>"
+    )
+    mbox = raw_dir / "decoy.mbox"
+    mbox.write_text(
+        multipart_message("Your Prime membership is Renewing", "normal", payload, "decoy-1@example.invalid"),
+        encoding="utf-8",
+    )
+    text = corpus.load(raw_dir, {"decoy.mbox": 1}).iloc[0]["text"]
+    assert "Confirm your billing details" in text
+    assert "billing.prime-renew.example.invalid/verify" in text
+    assert len(text) > 1000
+
+
+def test_substantive_plain_part_still_wins(raw_dir):
+    """The fallback must not fire when text/plain is the real body."""
+    body = "Hello, the minutes of yesterday's meeting are below. " * 10
+    mbox = raw_dir / "plain-wins.mbox"
+    mbox.write_text(
+        multipart_message("Meeting minutes", body, f"<html><body>{body}</body></html>", "plain-1@example.invalid"),
+        encoding="utf-8",
+    )
+    text = corpus.load(raw_dir, {"plain-wins.mbox": 1}).iloc[0]["text"]
+    assert "<" not in text
+    assert text.count("minutes of yesterday") == 10
+
+
 def test_non_email_helper_files_are_skipped(raw_dir):
     df = corpus.load(raw_dir, MANIFEST)
     assert not df["text"].str.contains("mv 0001.aaa").any()
@@ -296,10 +328,10 @@ def test_frozen_corpus_counts_match_provenance():
     counts = frame.groupby(["label", "source_file"]).size().to_dict()
     assert counts == {
         (0, "20030228_easy_ham_2.tar.bz2"): 1389,
-        (0, "20030228_hard_ham.tar.bz2"): 248,
-        (1, "phishing-2024"): 382,
+        (0, "20030228_hard_ham.tar.bz2"): 250,
+        (1, "phishing-2024"): 385,
     }
-    assert len(frame) == 2019
+    assert len(frame) == 2024
 
 
 def test_csv_is_written_when_out_path_given(raw_dir, tmp_path):

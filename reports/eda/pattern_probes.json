@@ -1,14 +1,14 @@
 {
-  "corpus_rows": 2019,
-  "phishing_rows": 382,
-  "legitimate_rows": 1637,
+  "corpus_rows": 2024,
+  "phishing_rows": 385,
+  "legitimate_rows": 1639,
   "text_patterns": {
     "credential_harvesting": {
-      "phishing_hits": 55,
-      "phishing_share": 0.144,
+      "phishing_hits": 54,
+      "phishing_share": 0.1403,
       "legitimate_hits": 3,
       "legitimate_share": 0.0018,
-      "lift": 78.56,
+      "lift": 76.63,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -27,12 +27,12 @@
         }
       ]
     },
-    "urgency_authority_pretext": {
-      "phishing_hits": 110,
-      "phishing_share": 0.288,
-      "legitimate_hits": 72,
-      "legitimate_share": 0.044,
-      "lift": 6.55,
+    "urgency_deadline_pressure": {
+      "phishing_hits": 114,
+      "phishing_share": 0.2961,
+      "legitimate_hits": 76,
+      "legitimate_share": 0.0464,
+      "lift": 6.39,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -51,36 +51,60 @@
         }
       ]
     },
-    "brand_impersonation": {
-      "phishing_hits": 92,
-      "phishing_share": 0.2408,
-      "legitimate_hits": 234,
-      "legitimate_share": 0.1429,
-      "lift": 1.68,
+    "authority_impersonation": {
+      "phishing_hits": 16,
+      "phishing_share": 0.0416,
+      "legitimate_hits": 6,
+      "legitimate_share": 0.0037,
+      "lift": 11.35,
       "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240220010448.714166F5EBC130BA@eu-panosonic.com",
+          "subject": "Confirmation Of Mailbox jose@monkey.org Avoid De-activation Now"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240223025221.96A4BA238B64099A@mediliuxoil.com",
+          "subject": "Confidential: HR Department shared a file with you"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240514082655.70CCF883D3A9B653@asmdy.com",
+          "subject": "ServerReport"
+        }
+      ]
+    },
+    "brand_impersonation": {
+      "phishing_hits": 102,
+      "phishing_share": 0.2649,
+      "legitimate_hits": 237,
+      "legitimate_share": 0.1446,
+      "lift": 1.83,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-74d66f2f-c2b8-4b14-b11d-6de34d752405@google.com",
+          "subject": "Item shared with you: \"Unrecognized Log-In Noticed - Yours Online\n Access ID Restricted - Review Immediately.pdf\""
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-3fe4d93a-056e-4cc5-818d-97e0ab6f010e@google.com",
+          "subject": "Item shared with you: \"Warning - Fraud Activity Noticed - Your Online\n Access ID Locked.pdf\""
+        },
         {
           "source_file": "phishing-2024",
           "message_id": "20240108235547.82BDBD4E6B1A2EA0@cyclesmith.bike",
           "subject": "You have received (4) New files via WeTransfer"
-        },
-        {
-          "source_file": "phishing-2024",
-          "message_id": "20242001172919DA0D7145A6-07C8A47066@brookfiald.com",
-          "subject": "DHL Shipment Notification"
-        },
-        {
-          "source_file": "phishing-2024",
-          "message_id": "phishing-2024#39",
-          "subject": "jose@monkey.org: An internal folder has been shared with you"
         }
       ]
     },
     "file_share_lure": {
       "phishing_hits": 65,
-      "phishing_share": 0.1702,
+      "phishing_share": 0.1688,
       "legitimate_hits": 2,
       "legitimate_share": 0.0012,
-      "lift": 139.27,
+      "lift": 138.36,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -100,11 +124,11 @@
       ]
     },
     "delivery_pretext": {
-      "phishing_hits": 40,
-      "phishing_share": 0.1047,
-      "legitimate_hits": 156,
-      "legitimate_share": 0.0953,
-      "lift": 1.1,
+      "phishing_hits": 43,
+      "phishing_share": 0.1117,
+      "legitimate_hits": 158,
+      "legitimate_share": 0.0964,
+      "lift": 1.16,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -124,11 +148,11 @@
       ]
     },
     "invoice_payment_fraud": {
-      "phishing_hits": 51,
-      "phishing_share": 0.1335,
-      "legitimate_hits": 5,
-      "legitimate_share": 0.0031,
-      "lift": 43.71,
+      "phishing_hits": 56,
+      "phishing_share": 0.1455,
+      "legitimate_hits": 6,
+      "legitimate_share": 0.0037,
+      "lift": 39.73,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -149,10 +173,10 @@
     },
     "callback_lure_phone_number": {
       "phishing_hits": 21,
-      "phishing_share": 0.055,
-      "legitimate_hits": 75,
-      "legitimate_share": 0.0458,
-      "lift": 1.2,
+      "phishing_share": 0.0545,
+      "legitimate_hits": 77,
+      "legitimate_share": 0.047,
+      "lift": 1.16,
       "examples": [
         {
           "source_file": "phishing-2024",
@@ -172,26 +196,26 @@
       ]
     },
     "lookalike_or_opaque_link": {
-      "phishing_hits": 67,
-      "phishing_share": 0.1754,
-      "legitimate_hits": 155,
-      "legitimate_share": 0.0947,
-      "lift": 1.85,
+      "phishing_hits": 30,
+      "phishing_share": 0.0779,
+      "legitimate_hits": 64,
+      "legitimate_share": 0.039,
+      "lift": 2.0,
       "examples": [
         {
           "source_file": "phishing-2024",
-          "message_id": "20240101230323.90CFCB8798D60B15@mglnetwork.com",
-          "subject": "You have (4)inbox failed email deliveries.."
+          "message_id": "20240115212805.F6212A6760C90332@jarbur.pl",
+          "subject": "Password Update: Keep same password jose@monkey.org"
         },
         {
           "source_file": "phishing-2024",
-          "message_id": "1479516873.950661322.1704651323310@smtp.sendgrid.net",
-          "subject": "New enterprise notification"
+          "message_id": "20240502104723C88B1BAD9F-01842B890C@lethanhtam.cfd",
+          "subject": "CPanel Password Notification Email: jose@monkey.org"
         },
         {
           "source_file": "phishing-2024",
-          "message_id": "20240108235547.82BDBD4E6B1A2EA0@cyclesmith.bike",
-          "subject": "You have received (4) New files via WeTransfer"
+          "message_id": "20240216001332.69BFDAE075A7BDCA@mglnetwork.com",
+          "subject": "(2) massage inbox failed email deliveries"
         }
       ]
     }
@@ -240,11 +264,11 @@
           1
         ],
         [
-          ".spec",
+          ".am",
           1
         ],
         [
-          ".am",
+          ".spec",
           1
         ],
         [

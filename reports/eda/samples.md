@@ -5,21 +5,21 @@ Cite these by `source_file` + `message_id`.
 
 ## phishing (label 1)
 
-- **`phishing-2024` / `ETKi5RZLTimAacTRoCMvlQ@geopod-ismtpd-1`**
-  - subject: `Your Package 452200US566 is ready !`
-  - excerpt: Your Package 452200US566 is ready ! Your Package is ready for delivery. Please confirm your details and pay the transport fee to avoid delays. Update now : https://did.li/8QcOf . Otherwise, your Package will be returned to the sender
+- **`phishing-2024` / `jR4hQyweRVyDwwFB-3DxHg@geopod-ismtpd-37`**
+  - subject: `SOA and Overdue invoices`
+  - excerpt: SOA and Overdue invoices A spreadsheet has been shared with you jose@monkey.org has been invited you to *view ( https://vozer.net/go/?to=aHR0cHM6Ly9rYW1kb2xkZWFsYmV0YS5pbmZvL3ByYzIvQA#jose@monkey.org )* the following spreadsheet: Updated Statement Of Account & Invoices from 1st August to 30th September 2024 ( https://vozer.net/go/?to=aHR0cHM6Ly9rYW1kb2xkZWFsYmV0YS5pbmZvL3ByYzIvQA#jose@monkey.org )
 
-- **`phishing-2024` / `20240911201211.8DA7F821EA4A90CC@medwayus.net`**
-  - subject: `Re: 25G Extra Storage Limit`
-  - excerpt: Re: 25G Extra Storage Limit Attn: jose@monkey.org Hi, This is the IT Manager for monkey.org I have been instructed to increase the storage capacity on your email address to 25G Extra Storage Limit. All you need to do is Click on the icon below and login the new space added and interface would take effect automatically. CLICK HERE to get the added space and interface. Thank You IT Manager. monkey.o
+- **`phishing-2024` / `20240909233451.10ABE40D8EF73A14@hichki.co.uk`**
+  - subject: `jose@monkey.org Pa**wrd Expiration Notice !`
+  - excerpt: jose@monkey.org Pa**wrd Expiration Notice ! monkey.org Your jose@monkey.org Account Pa**word is set to expire 9/9/2024 11:34:51 p.m.. Click the below button to update and keep your current password after you sign in below to prevent losing your email account: Update & Keep Current Pa***word monkey.org Support Automated Message. https://hollow-article-noisy.on-fleek.app/index.xhtml#jose@monkey.org
 
-- **`phishing-2024` / `Ib0jImHDMcZtnRgkcsxGihIg7vJETTuJuU3VgXQY0@mail-pf1-f720.google.com`**
-  - subject: `Your Prime membership is Renewing on Tue, August 06, 2024  4:34 PM   Reff-K0FENJMO`
-  - excerpt: Your Prime membership is Renewing on Tue, August 06, 2024 4:34 PM Reff-K0FENJMO Hi jose@monkey.org, Your Amazon Prime Membership is set to renew on Tue, August 06, 2024 4:34 PM. However, we've noticed that the payment method associated with your Prime membership is no longer valid. To update the default payment method or choose a new one for your membership, please click on the button below and fo
+- **`phishing-2024` / `20241130232651.2FCB764F344B9281@candourtankers.ae`**
+  - subject: `Re: jose You have a new Voicemail Message From ITAdmin monkey.org`
+  - excerpt: Re: jose You have a new Voicemail Message From ITAdmin monkey.org Hello jose@monkey.org , You missed a call from ITAdmin @ monkey.org (+971) 432xxx55 Click PLAY below to listen to your message PLAY AUDIO monkey.org Voice Mail App HELP CENTER HELP FORUM This email was sent to you because you indicated that you&apos;d like to receive email notifications for missed calls. If you don&apos;t want to re
 
-- **`phishing-2024` / `J6rgqf9-QJuJvBICsPG_0A@geopod-ismtpd-38`**
-  - subject: `Leave Application #00000723 (Approved)`
-  - excerpt: Leave Application #00000723 (Approved) Hi jose@monkey.org Internal share file document link has been shared with you below Kindly check the staff memo, referring to the above subject from HR department regarding low compliance to the Annual Vacation Plan for year 2024/2025. Please do note: that all names highlighted in red are those who are yet to comply to the Annual Leave Plan for 2024/2025. Nam
+- **`phishing-2024` / `20241112162357.DEB5DBD9C4CEB298@cefilni.com`**
+  - subject: `Important Reminder jose`
+  - excerpt: Important Reminder jose Dear jose, This is to inform you that jose@monkey.org has been suspended due to violations of our email terms of service. You have 81 pending messages on hold waiting for you. To review and save your pending messages, Kindly see attached for more details and to submit an appeal. To assist you in this process, we have also prepared a comprehensive document outlining importan
 
 - **`phishing-2024` / `20240216005702.A05D6D6CBC206A69@spacetengogs.com`**
   - subject: `You have a new business message via LinkedIn`
@@ -43,6 +43,6 @@ Cite these by `source_file` + `message_id`.
   - subject: `[Razor-users] Re: intentions`
   - excerpt: [Razor-users] Re: intentions Craig, I don't really understand how you can make the claims that you make without a full understanding of TeS, which you can't have because we haven't published the details. In the end, given that you don't know much about TeS or how it works, your statements really call into question your intentions given that you have a competing product in this space. Regards, --jo
 
-- **`20030228_hard_ham.tar.bz2` / `20020605133323.3036.qmail@tom.iecc.com`**
-  - subject: `CAUCE NEWS, Vol 6, No 2, June 2002`
-  - excerpt: CAUCE NEWS, Vol 6, No 2, June 2002 -----BEGIN PGP SIGNED MESSAGE----- Hash: SHA1 CAUCE NEWS Volume 6, Number 2 June, 2002 In this issue: * Progress of Senate anti-spam bill * European Union bans spam IF YOU DON'T KNOW WHY YOU GOT THIS MESSAGE: Please see the "About This Message" section at the end. - -------------------------------------------------------------- * Progress of Senate anti-spam bill
+- **`20030228_hard_ham.tar.bz2` / `4112-22002612418718720@p7q1e`**
+  - subject: `The ISO17799 Newsletter - Issue 4`
+  - excerpt: The ISO17799 Newsletter - Issue 4 ______________________________________________________ THE ISO17799 NEWSLETTER - EDITION 4 ______________________________________________________ Welcome to the fourth edition of the ISO17799 newsletter, designed to keep you abreast of news and developments with respect to ISO17799 and information security. The information contained in this newsletter is absolutel
