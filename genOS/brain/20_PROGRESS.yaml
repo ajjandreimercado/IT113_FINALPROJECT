@@ -1,0 +1,39 @@
+# Authoritative session RAM / cold-start handoff. AI-owned. See AGENTS.md → Ownership.
+# Execution state only. Milestone definitions live in 50_ROADMAP.md — do not duplicate them here.
+# Do not mirror working_on into the Backlog.
+
+schema_version: 2
+
+# ISO date of last SHUTDOWN update (YYYY-MM-DD)
+last_updated: "2026-11-20"
+
+# Who last wrote this file
+last_agent: "claude-code"
+
+# Host that last wrote this file
+last_ide: "claude-code"
+
+# ID only — resolve objective/criteria in 50_ROADMAP.md
+current_milestone: "M1"
+
+# Active scene or primary file in focus, if any
+current_scene: null
+
+# System file basenames under brain/systems/ (without .md) to load on BOOT
+systems_in_scope:
+  - DataPipeline
+  - VulnerabilityAssessment
+
+# Sole in-progress list (do not duplicate into Backlog)
+working_on: []
+
+# Known bugs or risks
+known_issues:
+  - "No Python environment or dependency pin exists yet (TASK-003)"
+  - "Public phishing corpora age badly; measured performance will understate difficulty against current campaigns (ref DEC-001)"
+
+# Blockers requiring human decision or external input
+blocked: []
+
+# Self-contained SHUTDOWN summary
+session_summary: "Day 0 setup. genOS 3.2 installed into genOS/ sidecar with root .agents/, .cursor/, CLAUDE.md and .gitignore. Brain initialized from the IT113 final project specification PDF (Caraga State University, AI/ML-Based Vulnerability Assessment and Threat Analysis System, due 2026-12-15 12:00nn, defense 2026-12-16). Human chose phishing email/SMS text classification (DEC-001), LLM as documented analysis assistant only (DEC-002), and hybrid code/research brain layout (DEC-003). Roadmap M1-M5 mirrors the five instructor rubric components (DEC-004). Seven systems scaffolded, all unstarted. M1 is active; no implementation code written yet. Next agent: await human approval of the roadmap, then proceed to Day 0 Phase 2 (tooling) and Phase 3 (workforce), or start M1 dataset selection."
