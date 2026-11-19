@@ -1,0 +1,6 @@
+# Ignore all genOS framework scaffolding in downstream projects
+/*
+
+# Allowlist project-specific memory and this ignore file
+!/brain/
+!/.gitignore
