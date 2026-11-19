@@ -14,7 +14,7 @@ last_agent: "claude-code"
 last_ide: "claude-code"
 
 # ID only — resolve objective/criteria in 50_ROADMAP.md
-current_milestone: "M1"
+current_milestone: "M2"
 
 # Active scene or primary file in focus, if any
 current_scene: null
@@ -22,18 +22,22 @@ current_scene: null
 # System file basenames under brain/systems/ (without .md) to load on BOOT
 systems_in_scope:
   - DataPipeline
-  - VulnerabilityAssessment
+  - FeatureEngineering
+  - ThreatClassifier
 
 # Sole in-progress list (do not duplicate into Backlog)
 working_on: []
 
 # Known bugs or risks
 known_issues:
-  - "No Python environment or dependency pin exists yet (TASK-003)"
-  - "Public phishing corpora age badly; measured performance will understate difficulty against current campaigns (ref DEC-001)"
+  - "Temporal/source confound: benign class is 2003 SpamAssassin, phishing class is 2024 Nazario. Headers are discarded per DEC-005, but style drift remains. M3 must inspect feature importances for era artifacts rather than assume phishing semantics"
+  - "The two classes are not flattened by the same route: phishing is mostly HTML (link targets appended as long tokens), benign mostly plain text. Length and token-shape features partly measure the parser - see reports/VULNERABILITY_ASSESSMENT.md section 2"
+  - "Bare presence features are weak in this corpus: 'contains a URL' is inverted (phishing 86.75 percent vs legitimate 96.95 percent) and brand mention has lift 1.83. M2 must build structural features, not presence flags"
+  - "fetch() in src/corpus.py records SHA-256 digests but does not verify them against data/PROVENANCE.md"
+  - "Proximity probe regexes for patterns A and B cannot span a wrapped line, so both counts are slight under-counts (disclosed as limitation 7)"
 
 # Blockers requiring human decision or external input
 blocked: []
 
 # Self-contained SHUTDOWN summary
-session_summary: "Day 0 setup complete. genOS 3.2 installed as a sidecar in genOS/ with root .agents/, .cursor/, CLAUDE.md and gitignore isolation; git initialized on branch main with the brain committed. Brain initialized from the IT113 final term project specification (Caraga State University, AI/ML-Based Vulnerability Assessment and Threat Analysis System; report due 2026-12-15 12:00nn, defense 2026-12-16 08:00AM; filename group_name_IT113_Mercado_Gonzaga). Four decisions accepted: phishing email/SMS text classification (DEC-001), LLM as documented analysis assistant only with no runtime LLM (DEC-002), hybrid code/research systems layout (DEC-003), rubric-mapped milestones (DEC-004). Seven systems scaffolded, all unstarted. Five specialist agents installed (threat-intelligence-analyst, reality-checker, technical-writer, threat-detection-engineer, incident-responder). Tooling verified: Python 3.10.8 with sklearn, pandas, numpy, matplotlib, jupyter all present; no MCP servers installed; Graphify deferred until source exists. NO implementation code written yet. M1 is active. Next agent: start M1 by selecting a specific public phishing corpus, recording its provenance and license, and running exploratory analysis before any modeling."
+session_summary: "M1 closed. Corpus: 2,024 messages from data/raw/ via src/corpus.py - 385 phishing (Nazario phishing-2024, CC-BY-4.0, hand-classified) and 1,639 legitimate (SpamAssassin easy_ham_2 1,389 + hard_ham 250), 19.02 percent positive. Only Subject + body reach the frame; all other headers are discarded per DEC-005 so a classifier cannot separate 2003 from 2024 instead of legitimate from phishing. Frozen counts, licenses and SHA-256 digests in data/PROVENANCE.md, asserted by tests/test_corpus.py. Assessment in reports/VULNERABILITY_ASSESSMENT.md: 7 attack patterns measured in BOTH classes with lift and cited message ids - file-share lure (lift 138.4), credential harvesting (76.6), invoice/payment fraud (39.7), authority impersonation (11.4), urgency (6.4), HTML attachments (13.68 vs 0.67 percent of raw mail, zero macro/executable payloads), lookalike hosts (2.0). Four candidate indicators REJECTED on measurement and published as such: brand mention (1.83), delivery pretext (1.16), callback cue (1.16), and 'contains a URL' which is inverted (0.89). AI usage and an independent AI review pass are logged in reports/AI_USAGE_LOG.md per rubric E. 25 tests pass; tests/test_report_figures.py rebuilds every figure cited in the report from reports/eda/*.json and fails if the prose drifts. Two parser defects were found by measurement rather than by tests (attribute-stripping de-tagger; text/plain decoy preferred over the HTML payload) - both fixed test-first, both disclosed in the report. Commits dfeeddd..b257ad7 on main. M2 is now active: build the fixed-seed split in DataPipeline first (deliberately not built in M1), then security-motivated features. Read reports/VULNERABILITY_ASSESSMENT.md section 7 before choosing features - presence flags are measurably weak here. Open ad-hoc item: TASK-004, submission channel still unconfirmed."

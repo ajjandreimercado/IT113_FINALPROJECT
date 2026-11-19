@@ -14,8 +14,8 @@ AI-owned. See `AGENTS.md` → Ownership.
 
 | ID | Parent | Status | Title |
 |----|--------|--------|-------|
-| M1 | — | active | Dataset Acquisition & Vulnerability Assessment |
-| M2 | — | planned | Feature Engineering & Model Development |
+| M1 | — | done | Dataset Acquisition & Vulnerability Assessment |
+| M2 | — | active | Feature Engineering & Model Development |
 | M3 | — | planned | Evaluation & Interpretation |
 | M4 | — | planned | Mitigation & Security Recommendations |
 | M5 | — | planned | Report, Presentation & Submission |
@@ -34,7 +34,11 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M1 — Dataset Acquisition & Vulnerability Assessment
 
-- **Status:** active
+- **Status:** done <!-- closed 2026-11-20; artifacts: data/PROVENANCE.md, reports/VULNERABILITY_ASSESSMENT.md, reports/AI_USAGE_LOG.md, reports/eda/ -->
+- **Completion evidence:** 2,024-row corpus loading reproducibly from `src/corpus.py` with frozen counts
+  asserted by the suite; 7 attack patterns measured in both classes and cited to specific messages;
+  4 candidate indicators rejected on measurement; AI usage logged with an independent AI review pass;
+  every cited figure rebuilt from `reports/eda/*.json` by `tests/test_report_figures.py` (25 tests).
 - **Objective:** Select and fully characterize a public phishing email/SMS corpus, then produce a structured vulnerability assessment of the threats and attack patterns it contains.
 - **Deliverables:**
   - Chosen dataset committed or provenance-documented, with license and source recorded
@@ -53,7 +57,7 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M2 — Feature Engineering & Model Development
 
-- **Status:** planned
+- **Status:** active
 - **Objective:** Build security-relevant features and train at least one classifier that detects phishing messages.
 - **Deliverables:**
   - Cleaning and normalization pipeline with a fixed-seed train/test split
