@@ -14,3 +14,7 @@
 # .agents/
 # .cursor/
 # CLAUDE.md
+
+# Raw and derived corpora are not committed — provenance lives in data/PROVENANCE.md
+data/raw/
+data/processed/
