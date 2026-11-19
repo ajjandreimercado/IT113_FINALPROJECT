@@ -10,11 +10,11 @@ Durable ad-hoc queue for non-milestone work (bugs, ideas). AI-owned. See `AGENTS
 
 ## Todo
 
-- [TASK-003] Decide Python environment and pin dependencies (`requirements.txt` or `pyproject.toml`)
 - [TASK-004] Confirm submission channel — the spec gives a date, time, and filename but no upload destination
 
 ## Done
 
+- [TASK-003] Decide Python environment and pin dependencies — `requirements.txt`, five exact pins
 - [TASK-001] Record group member surnames (Mercado, Gonzaga) in `[[00_PROJECT]]` Constraints
 - [TASK-002] Initialize git in the repository root and make a first commit
 

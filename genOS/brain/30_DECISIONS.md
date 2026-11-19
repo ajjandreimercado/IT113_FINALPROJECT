@@ -12,6 +12,7 @@ See `AGENTS.md` → Ownership.
 
 | ID | Status | Date | Title |
 |----|--------|------|-------|
+| DEC-005 | accepted | 2026-11-20 | Nazario 2024 phishing + SpamAssassin 2003 ham, headers discarded |
 | DEC-004 | accepted | 2026-11-20 | Milestone structure mirrors the instructor rubric |
 | DEC-003 | accepted | 2026-11-20 | Hybrid brain layout: `systems/code/` + `systems/research/` |
 | DEC-002 | accepted | 2026-11-20 | LLMs are a documented analysis assistant, not a runtime dependency |
@@ -33,6 +34,24 @@ See `AGENTS.md` → Ownership.
 ---
 
 ## Decisions
+
+### DEC-005: Nazario 2024 phishing + SpamAssassin 2003 ham, headers discarded
+- **Status:** accepted
+- **Date:** 2026-11-20
+- **Reason:** Chosen by the human over a same-era spam-vs-ham corpus. Pairing real hand-classified 2024
+  phishing (CC-BY-4.0) with SpamAssassin ham gives a true phishing-vs-legitimate framing, which is what
+  rubric components A, C and D are scored on; a spam-vs-ham corpus would have weakened every
+  attack-pattern claim. Including `hard_ham` (legitimate mail that resembles spam) makes the false-positive
+  cost in [[Evaluation]] real rather than rhetorical. Recent phishing also removes half of the
+  "public corpora age badly" caveat carried from DEC-001.
+- **Impact:** The two classes come from different collectors and different years, so the loader keeps
+  **Subject + body only** and discards every other header: `Received` chains, `MIME-Version`, `X-Spam-*`
+  and `Date` would let a classifier separate 2003 mail from 2024 mail instead of legitimate mail from
+  phishing. The residual confound — writing and formatting style drift — cannot be parsed away and is
+  disclosed in `reports/VULNERABILITY_ASSESSMENT.md` §6 and must be re-examined when M3 inspects feature
+  importances. Discarded headers also move two kinds of evidence out of the model's reach and into
+  [[MitigationStrategy]]: forged `RE:` threads (no `In-Reply-To`) and attachment metadata.
+- **Supersedes:** none
 
 ### DEC-004: Milestone structure mirrors the instructor rubric
 - **Status:** accepted
