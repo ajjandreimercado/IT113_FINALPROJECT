@@ -1,0 +1,365 @@
+{
+  "corpus_rows": 2019,
+  "phishing_rows": 382,
+  "legitimate_rows": 1637,
+  "text_patterns": {
+    "credential_harvesting": {
+      "phishing_hits": 55,
+      "phishing_share": 0.144,
+      "legitimate_hits": 3,
+      "legitimate_share": 0.0018,
+      "lift": 78.56,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "10502024010016E6A1ADAAE5$BA5C762C8A@creditloiuse.com",
+          "subject": "Important Password Validation"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240115101735.C5EBBD91E57C017B@sumiriko.pl",
+          "subject": "Password Expired - monkey.org"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240115212805.F6212A6760C90332@jarbur.pl",
+          "subject": "Password Update: Keep same password jose@monkey.org"
+        }
+      ]
+    },
+    "urgency_authority_pretext": {
+      "phishing_hits": 110,
+      "phishing_share": 0.288,
+      "legitimate_hits": 72,
+      "legitimate_share": 0.044,
+      "lift": 6.55,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-7665f3bf-d6cb-4183-bed1-909981d76138@google.com",
+          "subject": "Item shared with you: \"Fraudulent Access Detected - Yours Online\n Account ID Closed - Confirm Immediately.pdf\""
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-74d66f2f-c2b8-4b14-b11d-6de34d752405@google.com",
+          "subject": "Item shared with you: \"Unrecognized Log-In Noticed - Yours Online\n Access ID Restricted - Review Immediately.pdf\""
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-1b2ae5a1-2868-4860-9027-7d8c2f90479c@google.com",
+          "subject": "Item shared with you: \"Notification - Unrecognized Sign-In Detected -\n Yours Online ID Limited - Validate Immediately.pdf\""
+        }
+      ]
+    },
+    "brand_impersonation": {
+      "phishing_hits": 92,
+      "phishing_share": 0.2408,
+      "legitimate_hits": 234,
+      "legitimate_share": 0.1429,
+      "lift": 1.68,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240108235547.82BDBD4E6B1A2EA0@cyclesmith.bike",
+          "subject": "You have received (4) New files via WeTransfer"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20242001172919DA0D7145A6-07C8A47066@brookfiald.com",
+          "subject": "DHL Shipment Notification"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "phishing-2024#39",
+          "subject": "jose@monkey.org: An internal folder has been shared with you"
+        }
+      ]
+    },
+    "file_share_lure": {
+      "phishing_hits": 65,
+      "phishing_share": 0.1702,
+      "legitimate_hits": 2,
+      "legitimate_share": 0.0012,
+      "lift": 139.27,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-7665f3bf-d6cb-4183-bed1-909981d76138@google.com",
+          "subject": "Item shared with you: \"Fraudulent Access Detected - Yours Online\n Account ID Closed - Confirm Immediately.pdf\""
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-74d66f2f-c2b8-4b14-b11d-6de34d752405@google.com",
+          "subject": "Item shared with you: \"Unrecognized Log-In Noticed - Yours Online\n Access ID Restricted - Review Immediately.pdf\""
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "autogen-java-3fe4d93a-056e-4cc5-818d-97e0ab6f010e@google.com",
+          "subject": "Item shared with you: \"Warning - Fraud Activity Noticed - Your Online\n Access ID Locked.pdf\""
+        }
+      ]
+    },
+    "delivery_pretext": {
+      "phishing_hits": 40,
+      "phishing_share": 0.1047,
+      "legitimate_hits": 156,
+      "legitimate_share": 0.0953,
+      "lift": 1.1,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "v2y6xuji54v7zt4x-wz5mcq5uhpkkrl6k-1f401-46608@upstracktracerevshare.best",
+          "subject": "Sorry we missed you! Schedule your next delivery date."
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20242001172919DA0D7145A6-07C8A47066@brookfiald.com",
+          "subject": "DHL Shipment Notification"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "4d29a47d4ee5b9199eeefd6ffe88a93f@beautysalon-ideal.com",
+          "subject": "Review MailBox Issue!!!"
+        }
+      ]
+    },
+    "invoice_payment_fraud": {
+      "phishing_hits": 51,
+      "phishing_share": 0.1335,
+      "legitimate_hits": 5,
+      "legitimate_share": 0.0031,
+      "lift": 43.71,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "phishing-2024#39",
+          "subject": "jose@monkey.org: An internal folder has been shared with you"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "phishing-2024#48",
+          "subject": "jose@monkey.org notification"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "SJ0P220MB04625437258EB9F902FFB7B9BC4F2@SJ0P220MB0462.NAMP220.PROD.OUTLOOK.COM",
+          "subject": "Admin Shared a Remittance Receipt  - Monkey DocuSign\u00ae"
+        }
+      ]
+    },
+    "callback_lure_phone_number": {
+      "phishing_hits": 21,
+      "phishing_share": 0.055,
+      "legitimate_hits": 75,
+      "legitimate_share": 0.0458,
+      "lift": 1.2,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "65e1da35.170a0220.46466.e831@mx.google.com",
+          "subject": "PayPal Billing Service 6428"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "5781ef9093b24740b43d17d3da91995b@docusign.net",
+          "subject": "Payment Received [PP190208843783] Geek^^Squad\u00ae+1-813-776-1410"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "944bcd4c18634bc68be65cc650b29fd9@docusign.net",
+          "subject": "Payment Received [PP190208843783] Geek^^Squad\u00ae+1-813-776-1410"
+        }
+      ]
+    },
+    "lookalike_or_opaque_link": {
+      "phishing_hits": 67,
+      "phishing_share": 0.1754,
+      "legitimate_hits": 155,
+      "legitimate_share": 0.0947,
+      "lift": 1.85,
+      "examples": [
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240101230323.90CFCB8798D60B15@mglnetwork.com",
+          "subject": "You have (4)inbox failed email deliveries.."
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "1479516873.950661322.1704651323310@smtp.sendgrid.net",
+          "subject": "New enterprise notification"
+        },
+        {
+          "source_file": "phishing-2024",
+          "message_id": "20240108235547.82BDBD4E6B1A2EA0@cyclesmith.bike",
+          "subject": "You have received (4) New files via WeTransfer"
+        }
+      ]
+    }
+  },
+  "attachments": {
+    "messages_scanned": {
+      "legitimate": 1650,
+      "phishing": 402
+    },
+    "with_attachment": {
+      "legitimate": 11,
+      "phishing": 55
+    },
+    "with_attachment_share": {
+      "legitimate": 0.0067,
+      "phishing": 0.1368
+    },
+    "with_dangerous_extension": {
+      "legitimate": 1,
+      "phishing": 28
+    },
+    "top_extensions": {
+      "legitimate": [
+        [
+          "",
+          2
+        ],
+        [
+          ".jpg",
+          2
+        ],
+        [
+          ".gif",
+          2
+        ],
+        [
+          ".patch",
+          1
+        ],
+        [
+          ".dat",
+          1
+        ],
+        [
+          ".html",
+          1
+        ],
+        [
+          ".spec",
+          1
+        ],
+        [
+          ".am",
+          1
+        ],
+        [
+          ".p7s",
+          1
+        ],
+        [
+          ".png",
+          1
+        ]
+      ],
+      "phishing": [
+        [
+          ".html",
+          25
+        ],
+        [
+          ".png",
+          17
+        ],
+        [
+          ".shtml",
+          4
+        ],
+        [
+          ".pdf",
+          2
+        ],
+        [
+          ".jpg",
+          2
+        ],
+        [
+          ".zip",
+          2
+        ],
+        [
+          ".mp4",
+          1
+        ],
+        [
+          ".r09",
+          1
+        ],
+        [
+          ".gif",
+          1
+        ],
+        [
+          ".svg",
+          1
+        ]
+      ]
+    },
+    "examples": [
+      {
+        "source_file": "phishing-2024",
+        "message_id": "20242001172919DA0D7145A6-07C8A47066@brookfiald.com",
+        "subject": "DHL Shipment Notification",
+        "filenames": [
+          "SHIPPING DOCUMENTS.pdf.html"
+        ]
+      },
+      {
+        "source_file": "phishing-2024",
+        "message_id": "25422024030807BF8E61C39C-5EB39DCFF1@twatwa.ne.jp",
+        "subject": "Signature Required: Doc Via-Sign #8 - Document93282-49(REVISED).pdf\n - 25 March, 2024",
+        "filenames": [
+          "Review_Monkey-Document93282-49.HTML"
+        ]
+      },
+      {
+        "source_file": "phishing-2024",
+        "message_id": "20240729023104.F1A3A8D0BB50CDA6@gtseamail.com",
+        "subject": "Payment Advice - Advice Ref:[A29Ekjg7WlZ0-IN] / Priority payment / Customer Ref:[510024350",
+        "filenames": [
+          "Payment Copy.zip"
+        ]
+      },
+      {
+        "source_file": "phishing-2024",
+        "message_id": "20240813121044.9101E801CA6D9F28@portbrowning.com",
+        "subject": "Re: Statement of Account for accounting",
+        "filenames": [
+          "Paid Invoice.html"
+        ]
+      },
+      {
+        "source_file": "phishing-2024",
+        "message_id": "20240830082556.4E49306689422E64@ariniselbiseleri.com",
+        "subject": "Monthly Statement and  Remittance Advice. FYA.",
+        "filenames": [
+          "August_Remit_Statement0828PDF2024PDF.html"
+        ]
+      },
+      {
+        "source_file": "phishing-2024",
+        "message_id": "20240926060413.9BDC8B9BD107F857@asiavel.com",
+        "subject": "\ud83d\udea8 Urgent Action Required:  jose@monkey.org Attention \ud83d\udce5\ud83d\udd27",
+        "filenames": [
+          "Mailbox_Mails_with_Fixguide_PDF.html"
+        ]
+      }
+    ]
+  },
+  "forged_reply_threads": {
+    "legitimate": {
+      "total": 1650,
+      "reply_prefix": 980,
+      "without_thread_headers": 149
+    },
+    "phishing": {
+      "total": 402,
+      "reply_prefix": 35,
+      "without_thread_headers": 34
+    }
+  }
+}
