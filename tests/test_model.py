@@ -52,10 +52,10 @@ def test_normalize_removes_corpus_identity_and_era_markers():
 
 
 def test_normalize_drops_quoted_header_blocks():
-    """Forwarded header lines appear in 86 legitimate messages and zero phishing ones.
+    """Forwarded header lines appear in 179 legitimate messages against 12 phishing.
 
     They are genuine 2003 mailing-list content rather than a parsing failure, but a
-    line that only ever appears in one class is still a source marker.
+    line that lands almost entirely in one class is still a source marker.
     """
     from src.features import normalize
 
@@ -71,6 +71,46 @@ def test_normalize_drops_quoted_header_blocks():
     assert "the patch works for me" in out
     for leaked in ("x-mailer", "pine", "content-type", "text/plain"):
         assert leaked not in out, f"{leaked!r} survived: {out!r}"
+
+
+def test_normalize_strips_mailing_list_footers():
+    """Review measured these in ~29 % of the benign class and zero phishing messages.
+
+    The report had called the residual mailing-list signal irreducible; a fixed footer
+    block after a separator rule is not.
+    """
+    from src.features import normalize
+
+    footer = (
+        "Irish Linux Users Group: ilug@linux.ie\n"
+        "http://www.linux.ie/mailman/listinfo/ilug for (un)subscription information.\n"
+        "List maintainer: listmaster@linux.ie"
+    )
+    # Both delimiters occur in this corpus: Mailman's underscore rule and "-- ".
+    for delimiter in ("_______________________________________________", "-- "):
+        out = normalize(f"Thanks, that patch works.\n{delimiter}\n{footer}")
+        assert "that patch works" in out
+        for leaked in ("irish", "ilug", "maintainer", "subscription", "_____"):
+            assert leaked not in out, f"{leaked!r} survived {delimiter!r}: {out!r}"
+
+
+def test_normalize_strips_mailing_list_subject_tags():
+    """"[ILUG]" tags 471 legitimate subjects and no phishing ones."""
+    from src.features import normalize
+
+    out = normalize("Re: [ILUG] relating data from 2 ascii files\n\nUse join(1) for that.")
+    assert "ilug" not in out
+    assert "relating data from" in out and "use join" in out
+
+
+def test_normalize_keeps_a_long_body_after_a_separator_rule():
+    """Only a short trailing block is a footer; a rule mid-message is not."""
+    from src.features import normalize
+
+    body = "\n".join(f"paragraph {'x' * index} of the discussion" for index in range(40))
+    out = normalize("Opening remarks\n" + "=" * 40 + "\n" + body)
+    assert f"paragraph {'x' * 39} of the discussion" in out
+    assert "opening remarks" in out
 
 
 def test_normalize_keeps_prose_that_merely_contains_a_colon():

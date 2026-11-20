@@ -48,6 +48,9 @@ def score(fitted, frame) -> dict:
 
 
 def main() -> None:
+    # Downloads only what is missing, so the documented single command really does
+    # work on a clean checkout (data/raw/ is gitignored).
+    corpus.fetch()
     frame = corpus.load(out=corpus.PROCESSED_CSV)
     train, test = corpus.split(frame)
 

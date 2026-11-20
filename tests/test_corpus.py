@@ -248,6 +248,33 @@ def test_displayed_host_differing_from_href_is_counted(raw_dir):
     assert row["link_text_mismatch"] == 1
 
 
+def test_link_mismatch_ignores_parser_artifacts(raw_dir):
+    """Review found 98 % of this feature's benign evidence was not deceptive links.
+
+    Three sources of false positives: a query string left on the target host, anchor
+    text that is a filename rather than a host, and non-http hrefs like mailto:.
+    """
+    mbox = raw_dir / "artifacts.mbox"
+    mbox.write_text(
+        html_only_message(
+            "Artifacts",
+            "<html><body>"
+            # Same host either side; the query string must not make them differ.
+            '<a href="http://cnet.com?subject=slim">cnet.com</a>'
+            # Anchor text is an attachment name, not a displayed host.
+            '<a href="https://files.example.org/d">Annual-Leave-Report-2024.pdf</a>'
+            '<a href="https://files.example.org/d">employees.xls</a>'
+            # Not a web link at all.
+            '<a href="mailto:someone@example.org">example.org</a>'
+            '<a href="#section">example.org</a>'
+            "</body></html>",
+            "artifacts-1@example.invalid",
+        ),
+        encoding="utf-8",
+    )
+    assert corpus.load(raw_dir, {"artifacts.mbox": 1}).iloc[0]["link_text_mismatch"] == 0
+
+
 def test_plain_text_message_has_no_link_mismatch(raw_dir):
     row = corpus.load(raw_dir, MANIFEST)
     assert (row["link_text_mismatch"] >= 0).all()
