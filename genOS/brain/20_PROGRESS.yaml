@@ -14,20 +14,19 @@ last_agent: "claude-code"
 last_ide: "claude-code"
 
 # ID only — resolve objective/criteria in 50_ROADMAP.md
-current_milestone: "M3"
+current_milestone: "M4"
 
 # Active scene or primary file in focus, if any
 current_scene: null
 
 # System file basenames under brain/systems/ (without .md) to load on BOOT
 systems_in_scope:
-  - Evaluation
-  - ThreatClassifier
+  - MitigationStrategy
   - VulnerabilityAssessment
+  - Evaluation
 
 # Sole in-progress list (do not duplicate into Backlog)
-working_on:
-  - "M3 implementation complete and committed (438e5d0); independent code review not yet run, so M3 stays active rather than done"
+working_on: []
 
 # Known bugs or risks
 known_issues:
@@ -35,7 +34,8 @@ known_issues:
   - "The two classes are not flattened by the same route: phishing is mostly HTML (link targets appended as long tokens), benign mostly plain text. Length and token-shape features partly measure the parser - see reports/VULNERABILITY_ASSESSMENT.md section 2"
   - "Source difference remains after DEC-007/DEC-008: the strongest weights toward legitimate are now conversational English (it, that, but, wrote) because the benign class is human discussion threads while the phishing class is machine-generated solicitation. Spanish tokens and MIME residue (cid, base64, png) also still carry weight, and Spanish tokens weigh toward phishing because only the phishing class contains Spanish. Not fixable by normalization - M3 must read feature importances against reports/MODEL_DEVELOPMENT.md section 3"
   - "Recall is the unstable metric across splits: 0.8917 +/- 0.0466 (range 0.846-0.948) over five campaign-aware hold-outs, while precision holds at 0.9461 +/- 0.0132. Any single-split recall figure must be quoted with that spread (DEC-009)"
-  - "Threshold 0.42 is recommended from the error-cost analysis but is derived from one split's scores, so it is indicative and not calibrated for deployment"
+  - "Threshold 0.4039 (reported as 0.40) is recommended from the error-cost analysis but is derived from one split's scores, so it is indicative and not calibrated. Thresholds must always be reported as midpoints between achievable scores, never as observed scores (DEC-009 amendment)"
+  - "Repeated hold-out is weaker than k-fold in stated ways: 32.36 percent of the corpus is never held out, the five held-out sets overlap 16.79-23.95 percent, and the standard deviation from five samples has a 95 percent CI of roughly 0.028-0.134"
   - "English-only coverage is a measured gap, not a theoretical one: 2 of 12 held-out false negatives were Japanese and Chinese phishing that the model barely scored"
   - "link:text_host_mismatch has lift 0.88 (slightly inverted) once its parser artifacts were fixed: legitimate 2003 newsletters route brand-named anchors through click-trackers just as phishers use lookalike hosts. It is kept as a named deliverable but M3 must NOT read its coefficient as evidence for the deceptive-link finding"
   - "Deferred Minor review findings, all in reports/MODEL_DEVELOPMENT.md section 6: strip_accents is dead config under a custom preprocessor; Cyrillic homoglyphs do predictive work as anonymous vocabulary and deserve a named feature in M3; max_features=50000 drops 15,445 of 65,445 admitted terms"
@@ -46,4 +46,4 @@ known_issues:
 blocked: []
 
 # Self-contained SHUTDOWN summary
-session_summary: "M3 implemented, not yet reviewed. Evaluation lives in scripts/evaluate.py (single command) with pure helpers in src/evaluation.py; artifacts are reports/EVALUATION.md, reports/model/evaluation.json, errors.md, confusion_matrix.png and threshold_curve.png. Held out on 413 messages (85 phishing): accuracy 0.9588, precision 0.9359, recall 0.8588, F1 0.8957 - 73 phish caught, 12 delivered, 5 legitimate messages blocked; always predicting legitimate scores 0.7942, which is why accuracy is not the headline. Stability by five repeated campaign-aware hold-outs (DEC-009): F1 0.9177 +/- 0.0289, recall 0.8917 +/- 0.0466 - recall is the unstable AND security-critical metric. Threshold chosen from error cost, not left at 0.5: at 0.42 the model delivers 3 phish instead of 12 while blocking 6 legitimate messages instead of 5, so it dominates the default; 0.28 only if a delivered phish costs ten withheld messages. Error analysis (reports/EVALUATION.md section 5) names four false-negative modes with cited messages: non-English phishing (Japanese, Chinese), phishing written as ordinary correspondence, authority TITLES the lexicon misses (IT Manager is not IT support), and lures carrying only a weak-lift pattern. ALL FIVE false positives fired urgency alone (renewal reminders, list notifications), so urgency must never alert on its own - that is the first input to M4. Importances agree with the M1 assessment: Spearman rho 0.912 (p 0.0006, n 9) between coefficient and measured lift, and the three patterns published as rejected are the three the model ignores; len:log_words dominates at -4.361 and is flagged as partly a corpus artifact. 65 tests pass; tests/test_evaluation_figures.py rebuilds every cited figure from the JSON and checks each quoted error id is findable. Commit 438e5d0 on main. NEXT: the M1 and M2 reviews each found a Critical defect that measurement alone missed, so run the same independent fresh-context review on M3 before marking it done; then M4 (mitigations traced item-by-item to the findings in VULNERABILITY_ASSESSMENT section 3 and EVALUATION sections 5 and 8, aligned to NIST IR / DMARC-SPF-DKIM / awareness training)."
+session_summary: "M3 closed after an independent review and its fix pass. Evaluation: python -m scripts.evaluate produces reports/EVALUATION.md's figures into reports/model/evaluation.json, errors.md and two PNGs. Held out (413 messages, 85 phishing): accuracy 0.9588, precision 0.9359, recall 0.8588, F1 0.8957 - 73 caught, 12 delivered, 5 legitimate blocked; always-legitimate scores 0.7942. Stability over five campaign-aware hold-outs: F1 0.9177 +/- 0.0289, recall 0.8917 +/- 0.0466 (the unstable AND security-critical metric), with its weaknesses stated - 32.36 percent of rows never held out, sets overlap 16.79-23.95 percent. Threshold from error cost: 0.4039 (report as 0.40) delivers 3 instead of 12 for one extra blocked message; break-even against 0.2808 is 5:1. CRITICAL review finding, fixed: thresholds must be midpoints between achievable scores, because 0.415120 was exactly a held-out message's score and the published 0.42 crossed it. All 17 errors inspected; the 12 false negatives are six measured modes - portal/file-share invitations the top-lift pattern misses (4, all caught at 0.40), homoglyph obfuscation (2, 119 Cyrillic chars each), pattern vocabulary near-misses (3: 'swift copy' vs 'swift code', 'is suspended' vs 'will be suspended', 'IT Manager' vs 'IT support'), length-dominated long lures (2), non-English (2), and phishing as ordinary prose (1). ALL FIVE false positives fired urgency alone - removing its contribution drops every one below the boundary - so M4's first rule is: never alert on urgency alone. Importances: Spearman 0.912 (exact p 0.0014) against the M1 lifts, reported as a CONSISTENCY check not independent evidence since both come from the same corpus through the same regexes; len:log_words contributes 2.33 on average, more than all 50,000 lexical terms combined (1.86). 69 tests pass; tests/test_evaluation_figures.py rebuilds every cited figure (it exists because six contribution values in a draft were fabricated rather than read). Commits 438e5d0, c7101e3, 4095d11, 5233d60 on main. M4 is now active: mitigations traced item-by-item to the findings in VULNERABILITY_ASSESSMENT section 3 and EVALUATION sections 5 and 8, aligned to recognised frameworks (NIST IR lifecycle, DMARC/SPF/DKIM, awareness training), each with a practicality assessment. The cheapest concrete fixes the evaluation already identified: add the three missing file-share phrases, role titles to the authority lexicon, a homoglyph feature, and a rule that urgency never alerts alone."

@@ -16,8 +16,8 @@ AI-owned. See `AGENTS.md` → Ownership.
 |----|--------|--------|-------|
 | M1 | — | done | Dataset Acquisition & Vulnerability Assessment |
 | M2 | — | done | Feature Engineering & Model Development |
-| M3 | — | active | Evaluation & Interpretation |
-| M4 | — | planned | Mitigation & Security Recommendations |
+| M3 | — | done | Evaluation & Interpretation |
+| M4 | — | active | Mitigation & Security Recommendations |
 | M5 | — | planned | Report, Presentation & Submission |
 
 ---
@@ -81,7 +81,14 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M3 — Evaluation & Interpretation
 
-- **Status:** active
+- **Status:** done <!-- closed 2026-11-20 after an independent review and its fix pass -->
+- **Completion evidence:** `python -m scripts.evaluate` produces every figure. Held out: accuracy
+  0.9588, precision 0.9359, recall 0.8588, F1 0.8957 with the confusion matrix; stability over five
+  campaign-aware hold-outs F1 0.9177 +/- 0.0289 with its weaknesses stated; threshold chosen from
+  the error cost (0.40 recommended, break-even 5:1 against 0.28); all 17 held-out errors inspected
+  and the 12 false negatives accounted for by six measured modes; importances mapped onto the
+  assessment's patterns (Spearman 0.912, exact p 0.0014) and reported as a consistency check rather
+  than independent evidence. Write-up in `reports/EVALUATION.md`.
 - **Objective:** Measure model performance with security-appropriate metrics and interpret the results as security findings, not just numbers.
 - **Deliverables:**
   - Accuracy, precision, recall, F1 plus confusion matrix on held-out data
@@ -100,7 +107,7 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M4 — Mitigation & Security Recommendations
 
-- **Status:** planned
+- **Status:** active
 - **Objective:** Convert assessment and model findings into practical mitigations aligned with recognized security frameworks.
 - **Deliverables:**
   - Mitigation set traced item-by-item to a specific M1 threat or M3 finding
