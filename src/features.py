@@ -36,8 +36,12 @@ RECIPIENT_IN_URL = re.compile(
 EXTRA_SPECS: dict[str, tuple[str, float | None]] = {
     "link:text_host_mismatch": (
         "Anchor text shows one host while the href points at another - the deceptive-link "
-        "pattern. Computed in src/corpus.py while text and target are still paired.",
-        3.11,
+        "pattern. Computed in src/corpus.py while text and target are still paired. "
+        "Measured WEAK in this corpus (lift 0.88, slightly inverted): legitimate 2003 "
+        "newsletters route brand-named anchors through their own click-trackers, which is "
+        "structurally the same thing. Kept because it is a named deliverable and may still "
+        "contribute in combination, not because it discriminates alone.",
+        0.88,
     ),
     "link:recipient_in_url": (
         "The victim's own address is embedded in a link's query string, so the phishing "
@@ -75,8 +79,10 @@ LONG_NUMBER = re.compile(r"\b\d[\d.,/-]*\b")
 # would see its own name here instead. Scrubbed as corpus identity, not as content.
 RECIPIENT_IDENTITY = re.compile(r"\b(?:monkey\.org|monkey|jose|nazario)\b", re.IGNORECASE)
 
-# Quoted/forwarded RFC822 header lines: real content, but present in 86 legitimate
-# messages and no phishing ones, so they identify the source. Matched by set membership
+# Quoted/forwarded RFC822 header lines: real content, but present in 179 legitimate
+# messages against 12 phishing ones, so they lean heavily to one source. Measured with
+# this predicate; an earlier comment claimed 86/0, which no definition reproduces.
+# Matched by set membership
 # on the part before the colon rather than by regex: an explicit name list keeps
 # "Reminder: the deadline is tomorrow" intact, and a linear scan cannot backtrack on
 # the corpus's 195 KB messages.
@@ -86,6 +92,30 @@ QUOTED_HEADER_NAMES = frozenset(
     errors-to importance priority thread-topic thread-index""".split()
 )
 QUOTED_HEADER_PREFIXES = ("content-", "x-", "list-")
+
+
+# Mailing-list footers sit after a separator rule and are machine-generated: the ILUG
+# and Mailman blocks appear in ~29 % of the benign class and in no phishing message, so
+# their tokens (`ilug`, `irish`, `maintainer`, the underscore rule) are pure source
+# markers. Only a SHORT trailing block counts as a footer; a rule with a long body after
+# it is part of the message.
+# Either a rule of repeated punctuation (Mailman's underscore line) or the conventional
+# "-- " signature delimiter, which is what actually precedes the ILUG footer in most of
+# these messages.
+FOOTER_DELIMITER = re.compile(r"^\s*(?:([-_=*+~])\1{19,}|--)\s*$")
+FOOTER_MAX_LINES = 15
+
+# Mailing-list subject tags, e.g. "[ILUG] ..." or "Re: [ILUG-Social] ...".
+BRACKET_TAG = re.compile(r"\[[^\]\n]{1,24}\]")
+
+
+def _without_trailing_footer(lines: list[str]) -> list[str]:
+    for index in range(len(lines) - 1, -1, -1):
+        if FOOTER_DELIMITER.match(lines[index]):
+            if len(lines) - index - 1 <= FOOTER_MAX_LINES:
+                return lines[:index]
+            break  # the last rule is not a footer delimiter, so no earlier one is
+    return lines
 
 
 def _is_quoted_header(line: str) -> bool:
@@ -111,8 +141,13 @@ def normalize(text: str) -> str:
     structural facts about links stay available through the security features, which
     read the unnormalized text.
     """
-    kept = [line for line in text.lower().splitlines() if not _is_quoted_header(line)]
-    text = "\n".join(kept)
+    lines = _without_trailing_footer(text.lower().splitlines())
+    lines = [line for line in lines if not _is_quoted_header(line)]
+    if lines:
+        # Line 1 is the subject (src/corpus.py joins subject + body). Mailing lists tag
+        # it: "[ILUG] ..." appears in 471 legitimate messages and no phishing ones.
+        lines[0] = BRACKET_TAG.sub(" ", lines[0])
+    text = "\n".join(lines)
     text = EMAIL_ADDRESS.sub(" emailaddr ", text)
     text = ANY_URL.sub(" urltoken ", text)
     # Deleted, not replaced by a placeholder: only phishing names this recipient at all,

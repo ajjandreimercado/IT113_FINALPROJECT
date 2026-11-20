@@ -55,6 +55,10 @@ COLUMNS = ["text", "label", "source_file", "message_id", "subject", "link_text_m
 TEST_SIZE = 0.2
 SEED = 42
 
+# Cosine similarity at which two messages count as the same campaign resend and must
+# stay on the same side of the split.
+DUPLICATE_THRESHOLD = 0.9
+
 
 def fetch(dest: Path = RAW_DIR) -> dict[str, str]:
     """Download any missing source into `dest`. Returns {filename: sha256}."""
@@ -109,9 +113,27 @@ ANCHOR = re.compile(r"<a\b[^>]*?href\s*=\s*[\"']?([^\"'\s>]+)[^>]*>(.*?)</a>", r
 HOSTISH = re.compile(r"\b((?:[a-z0-9-]+\.)+[a-z]{2,24})\b", re.IGNORECASE)
 
 
+HTTP_HREF = re.compile(r"^\s*https?://", re.IGNORECASE)
+
+# A dotted token only counts as a displayed host if its last label is a real TLD.
+# ponytail: a fixed table, not a public-suffix list. It exists to keep filenames
+# ("employees.xls", "Report-2024.pdf") and code ("document.write") from being read as
+# hosts, which was 28 % of this feature's firings before review.
+KNOWN_TLDS = frozenset(
+    """com net org edu gov mil int info biz io co me tv cc us uk de fr es it nl be ch
+    at se no dk fi pl ru cn jp kr in br mx ca au nz za ie pt gr cz hu ro bg tr il ae
+    sg hk tw th ph my id vn eu xyz top club online site shop live app dev bike
+    invalid test example local""".split()
+)
+# Dotted identifiers that end in a real TLD but are not hosts.
+NOT_A_HOST = frozenset({"asp.net", "vb.net", "ado.net", "microsoft.net"})
+
+
 def _registrable(host: str) -> str:
     """Last two labels of a host, lowercased. Crude but symmetric across both sides."""
-    host = host.split("@")[-1].split(":")[0].strip("./").lower()
+    host = host.split("@")[-1]
+    # Cut anything that is not part of the host: path, query, fragment, port.
+    host = re.split(r"[/?#:]", host, maxsplit=1)[0].strip(".").lower()
     labels = [label for label in host.split(".") if label]
     return ".".join(labels[-2:])
 
@@ -128,11 +150,17 @@ def _link_text_mismatch(markup: str) -> int:
     # public-suffix list only if a real finding turns on a multi-part TLD.
     count = 0
     for href, anchor_text in ANCHOR.findall(markup):
+        # mailto:, javascript: and bare #fragments are not deceptive web links.
+        if not HTTP_HREF.match(href):
+            continue
         shown = HOSTISH.search(re.sub(r"<[^>]+>", " ", anchor_text))
         if not shown:
             continue
-        target = _registrable(re.sub(r"^[a-z]+://", "", href, flags=re.IGNORECASE).split("/")[0])
-        if target and _registrable(shown.group(1)) != target:
+        displayed = shown.group(1).lower()
+        if displayed in NOT_A_HOST or displayed.rsplit(".", 1)[-1] not in KNOWN_TLDS:
+            continue
+        target = _registrable(re.sub(r"^\s*https?://", "", href, flags=re.IGNORECASE))
+        if target and _registrable(displayed) != target:
             count += 1
     return count
 
@@ -260,21 +288,81 @@ def load(
     return load_report(raw_dir, manifest, out)[0]
 
 
-def split(
-    frame: pd.DataFrame, test_size: float = TEST_SIZE, seed: int = SEED
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Stratified train/test split, produced once and reused by every consumer.
+def campaign_groups(
+    frame: pd.DataFrame, threshold: float = DUPLICATE_THRESHOLD
+) -> "np.ndarray":
+    """Label each message with the campaign it belongs to.
 
-    Stratified because the positive class is ~19 % of the corpus; an unstratified
-    split can hand the test set a materially different base rate and make the
-    metrics in [[Evaluation]] incomparable between runs.
+    Deduplication only removes messages that are byte-identical after whitespace
+    normalization. Phishing campaigns resend the same message with a fresh tracking
+    URL or reference number, which survives that check but is the same message to a
+    model — and once the modelling text is normalized, many resends become identical.
+    Messages linked at `threshold` cosine similarity are grouped so a split cannot put
+    a campaign's twin on the other side and then score it as held out.
     """
-    from sklearn.model_selection import train_test_split
+    import numpy as np
+    from scipy.sparse.csgraph import connected_components
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
 
-    train, test = train_test_split(
-        frame, test_size=test_size, random_state=seed, stratify=frame["label"]
+    from src.features import normalize
+
+    vectors = TfidfVectorizer(preprocessor=normalize).fit_transform(frame["text"])
+    similar = cosine_similarity(vectors, dense_output=False) >= threshold
+    _, labels = connected_components(similar, directed=False)
+    return np.asarray(labels)
+
+
+def split(
+    frame: pd.DataFrame,
+    test_size: float = TEST_SIZE,
+    seed: int = SEED,
+    threshold: float = DUPLICATE_THRESHOLD,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Stratified, campaign-aware train/test split, reused by every consumer.
+
+    Stratified because the positive class is ~19 % of the corpus; an unstratified split
+    can hand the test set a materially different base rate and make the metrics in
+    [[Evaluation]] incomparable between runs. Grouped by campaign because resends of one
+    message on both sides turn memorisation into apparent generalisation.
+    """
+    # Hand-rolled rather than StratifiedGroupKFold: on this data that splitter's greedy
+    # assignment produced a first fold whose test side was 72.5 % positive against a
+    # 20 % base rate, even with every group a singleton. Whole campaigns are drawn per
+    # class until the class's quota is filled, which keeps both properties exactly.
+    import numpy as np
+
+    labels = frame["label"].to_numpy()
+    groups = campaign_groups(frame, threshold)
+
+    rows_by_group: dict[int, list[int]] = {}
+    for row, group in enumerate(groups):
+        rows_by_group.setdefault(int(group), []).append(row)
+
+    # A group spanning both classes (near-identical messages labelled differently) is
+    # assigned to its majority class, so it is still drawn exactly once.
+    groups_by_class: dict[int, list[list[int]]] = {}
+    for rows in rows_by_group.values():
+        groups_by_class.setdefault(round(labels[rows].mean()), []).append(rows)
+
+    generator = np.random.default_rng(seed)
+    test_rows: list[int] = []
+    for klass in sorted(groups_by_class):
+        candidates = sorted(groups_by_class[klass])  # deterministic before shuffling
+        quota = round(test_size * int((labels == klass).sum()))
+        taken = 0
+        for position in generator.permutation(len(candidates)):
+            if taken >= quota:
+                break
+            test_rows.extend(candidates[position])
+            taken += len(candidates[position])
+
+    held_out = np.zeros(len(frame), dtype=bool)
+    held_out[test_rows] = True
+    return (
+        frame[~held_out].reset_index(drop=True),
+        frame[held_out].reset_index(drop=True),
     )
-    return train.reset_index(drop=True), test.reset_index(drop=True)
 
 
 if __name__ == "__main__":

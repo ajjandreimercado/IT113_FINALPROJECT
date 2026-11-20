@@ -29,7 +29,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer
+from sklearn.preprocessing import FunctionTransformer, MaxAbsScaler
 
 from src.corpus import SEED
 from src.features import INPUT_COLUMNS, normalize, security_matrix
@@ -58,7 +58,18 @@ def feature_union(min_df: int = 2) -> ColumnTransformer:
             ),
             (
                 "security",
-                FunctionTransformer(security_matrix, validate=False),
+                # Scaled to [0, 1] per column. Without it `len:log_words` spans 0-9.6
+                # beside TF-IDF weights bounded by 1, and multinomial naive Bayes - a
+                # count model over the summed vector - is swamped by that one column:
+                # its phishing recall measured 0.26 unscaled against 0.65 on text
+                # alone, which made the baseline comparison a wiring artifact.
+                # MaxAbsScaler keeps every value non-negative, which NB requires.
+                Pipeline(
+                    [
+                        ("raw", FunctionTransformer(security_matrix, validate=False)),
+                        ("scale", MaxAbsScaler()),
+                    ]
+                ),
                 INPUT_COLUMNS,
             ),
         ]
@@ -75,7 +86,18 @@ def security_only() -> ColumnTransformer:
     narrowness of a 2003 mailing-list benign class.
     """
     return ColumnTransformer(
-        [("security", FunctionTransformer(security_matrix, validate=False), INPUT_COLUMNS)]
+        [
+            (
+                "security",
+                Pipeline(
+                    [
+                        ("raw", FunctionTransformer(security_matrix, validate=False)),
+                        ("scale", MaxAbsScaler()),
+                    ]
+                ),
+                INPUT_COLUMNS,
+            )
+        ]
     )
 
 
