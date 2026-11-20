@@ -10,6 +10,21 @@ Durable ad-hoc queue for non-milestone work (bugs, ideas). AI-owned. See `AGENTS
 
 ## Todo
 
+- [TASK-008] Extend `file_share_lure` with the three phrases M3 found it missing: "view the
+  attached", "invitation to join", "has invited you" (4 of 12 held-out false negatives;
+  ref `[[MitigationStrategy]]` M-15)
+- [TASK-009] Add role *titles* to `authority_impersonation` — "IT Manager", "Director",
+  "Registrar", "Bursar" — not only department names (ref M-04, M-15)
+- [TASK-010] Add a `has_homoglyph` feature: Cyrillic/Greek lookalikes inside Latin words
+  (2 of 12 held-out false negatives carried 119 Cyrillic characters each)
+- [TASK-011] Fix the three single-word near-misses: "swift copy" beside "swift code",
+  "is suspended" beside "will be suspended", and let the credential-proximity bridge cross
+  the subject/body newline
+- **Note on TASK-008 to TASK-011:** each changes the measured figures in
+  `reports/MODEL_DEVELOPMENT.md` and `reports/EVALUATION.md`, so any of them requires
+  re-running `scripts.train` and `scripts.evaluate` and updating both reports. Deliberately
+  not done inside M3 or M4, which would have invalidated the figures those milestones were
+  being graded on.
 - [TASK-004] Confirm submission channel — the spec gives a date, time, and filename but no upload destination
 
 ## Done
