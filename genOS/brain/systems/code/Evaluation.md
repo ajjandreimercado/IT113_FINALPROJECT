@@ -4,7 +4,8 @@
 Measure model performance with security-appropriate metrics and translate the numbers into security findings.
 
 ## Status
-`unstarted`
+`active` — metrics, stability, error analysis and the importance mapping are
+built and committed. Independent code review not yet run, so M3 stays active.
 
 ## Responsibilities
 - Metric computation: accuracy, precision, recall, F1, confusion matrix on held-out data
@@ -24,10 +25,21 @@ Measure model performance with security-appropriate metrics and translate the nu
 - Limitations are stated even when unflattering — dataset age, domain shift, adversarial evasion.
 
 ## Runtime References
-- _TBD_
+- `src/evaluation.py` — `confusion()`, `metrics_at()`, `cost_optimal_threshold()`, `summarize()`
+- `scripts/evaluate.py` — the single end-to-end command
+- `reports/EVALUATION.md` — the write-up
+- `reports/model/evaluation.json`, `errors.md`, `confusion_matrix.png`, `threshold_curve.png`
+- `tests/test_evaluation.py`, `tests/test_evaluation_figures.py`
 
 ## Notes
 - A suspiciously high score (>0.99) is a leakage signal, not a success. Investigate [[FeatureEngineering]] before celebrating.
+- Coefficient rank against measured prevalence lift is the check that importances mean what
+  they claim: Spearman rho 0.912 (p 0.0006, n 9) in the 2026-11-20 run. A collapse in that
+  correlation would mean the model had stopped tracking the assessment's findings.
 
 ## Future Changes
-- _TBD_
+- The four false-negative modes in `reports/EVALUATION.md` §5 are the concrete gaps:
+  non-English phishing, phishing written as ordinary correspondence, authority *titles*
+  the lexicon misses ("IT Manager"), and lures carrying only a weak-lift pattern.
+- Homoglyph obfuscation is already in the vocabulary unnamed; a `has_homoglyph` feature
+  would turn it into a finding ([[FeatureEngineering]]).
