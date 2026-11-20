@@ -1,0 +1,401 @@
+{
+  "generated_on": "2026-11-20",
+  "rows": {
+    "train": 1611,
+    "test": 413
+  },
+  "positives": {
+    "train": 300,
+    "test": 85
+  },
+  "baseline_always_legitimate": {
+    "threshold": 0.5,
+    "accuracy": 0.7942,
+    "precision_phishing": 0.0,
+    "recall_phishing": 0.0,
+    "f1_phishing": 0.0,
+    "confusion": {
+      "true_negative": 328,
+      "false_positive": 0,
+      "false_negative": 85,
+      "true_positive": 0
+    }
+  },
+  "held_out_at_default_threshold": {
+    "threshold": 0.5,
+    "accuracy": 0.9588,
+    "precision_phishing": 0.9359,
+    "recall_phishing": 0.8588,
+    "f1_phishing": 0.8957,
+    "confusion": {
+      "true_negative": 323,
+      "false_positive": 5,
+      "false_negative": 12,
+      "true_positive": 73
+    }
+  },
+  "cost_optimal_thresholds": {
+    "1:1": 0.4151200238989882,
+    "5:1": 0.4151200238989882,
+    "10:1": 0.284630489904554,
+    "25:1": 0.284630489904554
+  },
+  "held_out_at_cost_optimal": {
+    "1:1": {
+      "threshold": 0.4151,
+      "accuracy": 0.9782,
+      "precision_phishing": 0.9318,
+      "recall_phishing": 0.9647,
+      "f1_phishing": 0.948,
+      "confusion": {
+        "true_negative": 322,
+        "false_positive": 6,
+        "false_negative": 3,
+        "true_positive": 82
+      }
+    },
+    "5:1": {
+      "threshold": 0.4151,
+      "accuracy": 0.9782,
+      "precision_phishing": 0.9318,
+      "recall_phishing": 0.9647,
+      "f1_phishing": 0.948,
+      "confusion": {
+        "true_negative": 322,
+        "false_positive": 6,
+        "false_negative": 3,
+        "true_positive": 82
+      }
+    },
+    "10:1": {
+      "threshold": 0.2846,
+      "accuracy": 0.9588,
+      "precision_phishing": 0.84,
+      "recall_phishing": 0.9882,
+      "f1_phishing": 0.9081,
+      "confusion": {
+        "true_negative": 312,
+        "false_positive": 16,
+        "false_negative": 1,
+        "true_positive": 84
+      }
+    },
+    "25:1": {
+      "threshold": 0.2846,
+      "accuracy": 0.9588,
+      "precision_phishing": 0.84,
+      "recall_phishing": 0.9882,
+      "f1_phishing": 0.9081,
+      "confusion": {
+        "true_negative": 312,
+        "false_positive": 16,
+        "false_negative": 1,
+        "true_positive": 84
+      }
+    }
+  },
+  "stability_repeated_holdout": {
+    "seeds": [
+      42,
+      7,
+      13,
+      2024,
+      99
+    ],
+    "per_seed": [
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9588,
+        "precision_phishing": 0.9359,
+        "recall_phishing": 0.8588,
+        "f1_phishing": 0.8957,
+        "confusion": {
+          "true_negative": 323,
+          "false_positive": 5,
+          "false_negative": 12,
+          "true_positive": 73
+        },
+        "seed": 42,
+        "test_rows": 413
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9802,
+        "precision_phishing": 0.96,
+        "recall_phishing": 0.9351,
+        "f1_phishing": 0.9474,
+        "confusion": {
+          "true_negative": 325,
+          "false_positive": 3,
+          "false_negative": 5,
+          "true_positive": 72
+        },
+        "seed": 7,
+        "test_rows": 405
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9802,
+        "precision_phishing": 0.9481,
+        "recall_phishing": 0.9481,
+        "f1_phishing": 0.9481,
+        "confusion": {
+          "true_negative": 324,
+          "false_positive": 4,
+          "false_negative": 4,
+          "true_positive": 73
+        },
+        "seed": 13,
+        "test_rows": 405
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9581,
+        "precision_phishing": 0.9296,
+        "recall_phishing": 0.8462,
+        "f1_phishing": 0.8859,
+        "confusion": {
+          "true_negative": 323,
+          "false_positive": 5,
+          "false_negative": 12,
+          "true_positive": 66
+        },
+        "seed": 2024,
+        "test_rows": 406
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 0.9679,
+        "precision_phishing": 0.9571,
+        "recall_phishing": 0.8701,
+        "f1_phishing": 0.9116,
+        "confusion": {
+          "true_negative": 325,
+          "false_positive": 3,
+          "false_negative": 10,
+          "true_positive": 67
+        },
+        "seed": 99,
+        "test_rows": 405
+      }
+    ],
+    "summary": {
+      "accuracy": {
+        "mean": 0.969,
+        "std": 0.0109,
+        "min": 0.9581,
+        "max": 0.9802
+      },
+      "precision_phishing": {
+        "mean": 0.9461,
+        "std": 0.0132,
+        "min": 0.9296,
+        "max": 0.96
+      },
+      "recall_phishing": {
+        "mean": 0.8917,
+        "std": 0.0466,
+        "min": 0.8462,
+        "max": 0.9481
+      },
+      "f1_phishing": {
+        "mean": 0.9177,
+        "std": 0.0289,
+        "min": 0.8859,
+        "max": 0.9481
+      }
+    }
+  },
+  "error_profile": {
+    "false_negatives": {
+      "count": 12,
+      "median_words": 132,
+      "no_pattern_fired": 7,
+      "carries_a_url": 9
+    },
+    "false_positives": {
+      "count": 5,
+      "median_words": 209,
+      "no_pattern_fired": 0,
+      "carries_a_url": 4
+    }
+  },
+  "importances": {
+    "coefficient_vs_measured_lift": {
+      "spearman_rho": 0.9121,
+      "p_value": 0.0006,
+      "n_patterns": 9
+    },
+    "security_features": {
+      "pattern:credential_harvesting": {
+        "coefficient": 2.2171,
+        "measured_lift": 76.63,
+        "assessment_section": "3A",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73A, lift 76.63."
+      },
+      "pattern:urgency_deadline_pressure": {
+        "coefficient": 1.6067,
+        "measured_lift": 6.39,
+        "assessment_section": "3D",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73D, lift 6.39."
+      },
+      "pattern:authority_impersonation": {
+        "coefficient": 1.3426,
+        "measured_lift": 11.35,
+        "assessment_section": "3E",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73E, lift 11.35."
+      },
+      "pattern:brand_impersonation": {
+        "coefficient": 0.2836,
+        "measured_lift": 1.83,
+        "assessment_section": "4",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.83."
+      },
+      "pattern:file_share_lure": {
+        "coefficient": 2.2855,
+        "measured_lift": 138.36,
+        "assessment_section": "3B",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73B, lift 138.36."
+      },
+      "pattern:delivery_pretext": {
+        "coefficient": 0.536,
+        "measured_lift": 1.16,
+        "assessment_section": "4",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.16."
+      },
+      "pattern:invoice_payment_fraud": {
+        "coefficient": 1.7989,
+        "measured_lift": 39.73,
+        "assessment_section": "3C",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73C, lift 39.73."
+      },
+      "pattern:callback_lure_phone_number": {
+        "coefficient": 0.0215,
+        "measured_lift": 1.16,
+        "assessment_section": "4",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.16."
+      },
+      "pattern:lookalike_or_opaque_link": {
+        "coefficient": 0.2899,
+        "measured_lift": 2.0,
+        "assessment_section": "3G",
+        "rationale": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73G, lift 2.0."
+      },
+      "link:text_host_mismatch": {
+        "coefficient": 0.1793,
+        "measured_lift": null,
+        "assessment_section": null,
+        "rationale": "Anchor text shows one host while the href points at another - the deceptive-link pattern. Computed in src/corpus.py while text and target are still paired. Measured WEAK in this corpus (lift 0.88, slightly inverted): legitimate 2003 newsletters route brand-named anchors through their own click-trackers, which is structurally the same thing. Kept because it is a named deliverable and may still contribute in combination, not because it discriminates alone. Lift 0.88."
+      },
+      "link:recipient_in_url": {
+        "coefficient": 1.2218,
+        "measured_lift": null,
+        "assessment_section": null,
+        "rationale": "The victim's own address is embedded in a link's query string, so the phishing page can personalise its fake login form. Lift 4.77."
+      },
+      "len:log_words": {
+        "coefficient": -4.3612,
+        "measured_lift": null,
+        "assessment_section": null,
+        "rationale": "A phishing message carries no thread history, signature block or quoted reply because it only has to move the reader to one action. Median 84 words against 188 for legitimate mail."
+      }
+    },
+    "top_lexical_toward_phishing": [
+      {
+        "term": "your",
+        "coefficient": 2.4672
+      },
+      {
+        "term": "account",
+        "coefficient": 1.8934
+      },
+      {
+        "term": "emailaddr",
+        "coefficient": 1.7922
+      },
+      {
+        "term": "urltoken emailaddr",
+        "coefficient": 1.6777
+      },
+      {
+        "term": "please",
+        "coefficient": 1.5249
+      },
+      {
+        "term": "urltoken urltoken",
+        "coefficient": 1.4542
+      },
+      {
+        "term": "email",
+        "coefficient": 1.3245
+      },
+      {
+        "term": "your account",
+        "coefficient": 1.233
+      },
+      {
+        "term": "notification",
+        "coefficient": 1.184
+      }
+    ],
+    "top_lexical_toward_legitimate": [
+      {
+        "term": "it",
+        "coefficient": -1.3952
+      },
+      {
+        "term": "that",
+        "coefficient": -1.1101
+      },
+      {
+        "term": "but",
+        "coefficient": -1.0775
+      },
+      {
+        "term": "the",
+        "coefficient": -1.0765
+      },
+      {
+        "term": "re",
+        "coefficient": -1.0488
+      },
+      {
+        "term": "wrote",
+        "coefficient": -0.956
+      },
+      {
+        "term": "my",
+        "coefficient": -0.8779
+      },
+      {
+        "term": "so",
+        "coefficient": -0.8426
+      },
+      {
+        "term": "just",
+        "coefficient": -0.8218
+      },
+      {
+        "term": "at",
+        "coefficient": -0.7377
+      },
+      {
+        "term": "is",
+        "coefficient": -0.7329
+      },
+      {
+        "term": "list",
+        "coefficient": -0.72
+      },
+      {
+        "term": "linux",
+        "coefficient": -0.7171
+      },
+      {
+        "term": "when",
+        "coefficient": -0.7152
+      }
+    ],
+    "vocabulary_size": 50000
+  }
+}
