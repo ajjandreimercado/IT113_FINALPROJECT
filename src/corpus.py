@@ -49,7 +49,11 @@ SKIP_BASENAMES = {"cmds"}
 # Pine/IMAP folders begin with a fake message holding folder bookkeeping.
 PSEUDO_SUBJECT = "FOLDER INTERNAL DATA"
 
-COLUMNS = ["text", "label", "source_file", "message_id", "subject"]
+COLUMNS = ["text", "label", "source_file", "message_id", "subject", "link_text_mismatch"]
+
+# Held-out fraction and seed for the one split every downstream system reuses.
+TEST_SIZE = 0.2
+SEED = 42
 
 
 def fetch(dest: Path = RAW_DIR) -> dict[str, str]:
@@ -101,7 +105,40 @@ def _strip_html(markup: str) -> str:
     return html.unescape(f"{text}\n{targets}" if targets else text)
 
 
-def _body(message) -> str:
+ANCHOR = re.compile(r"<a\b[^>]*?href\s*=\s*[\"']?([^\"'\s>]+)[^>]*>(.*?)</a>", re.IGNORECASE | re.DOTALL)
+HOSTISH = re.compile(r"\b((?:[a-z0-9-]+\.)+[a-z]{2,24})\b", re.IGNORECASE)
+
+
+def _registrable(host: str) -> str:
+    """Last two labels of a host, lowercased. Crude but symmetric across both sides."""
+    host = host.split("@")[-1].split(":")[0].strip("./").lower()
+    labels = [label for label in host.split(".") if label]
+    return ".".join(labels[-2:])
+
+
+def _link_text_mismatch(markup: str) -> int:
+    """Anchors whose visible text shows a host that disagrees with the href host.
+
+    This is the deceptive-link pattern ("www.paypal.com" pointing at another site) and
+    it can only be computed here, while the anchor's text and target are still paired —
+    the flattened body keeps both but loses which belonged to which.
+    """
+    # ponytail: "last two labels" treats example.co.uk as co.uk. Both sides of every
+    # comparison are reduced the same way, so it cannot invent a mismatch; upgrade to a
+    # public-suffix list only if a real finding turns on a multi-part TLD.
+    count = 0
+    for href, anchor_text in ANCHOR.findall(markup):
+        shown = HOSTISH.search(re.sub(r"<[^>]+>", " ", anchor_text))
+        if not shown:
+            continue
+        target = _registrable(re.sub(r"^[a-z]+://", "", href, flags=re.IGNORECASE).split("/")[0])
+        if target and _registrable(shown.group(1)) != target:
+            count += 1
+    return count
+
+
+def _body(message) -> tuple[str, int]:
+    """(body text, count of anchors whose displayed host disagrees with the href)."""
     plain, markup = None, None
     for part in message.walk():
         if part.get_content_maintype() == "multipart":
@@ -116,18 +153,22 @@ def _body(message) -> str:
             plain = _decode(payload, part.get_content_charset())
         elif content_type == "text/html" and markup is None:
             markup = _decode(payload, part.get_content_charset())
+    # Counted from the markup even when the plain part wins the body: the deceptive
+    # anchors exist in the message either way.
+    mismatch = _link_text_mismatch(markup) if markup is not None else 0
+
     if plain is not None and markup is not None:
         stripped = _strip_html(markup)
         # multipart/alternative decoy: phishing often ships a one-token text/plain
         # part ("normal", ".") beside the real HTML payload. Preferring the plain
         # part would keep the decoy and discard the message.
         if len(plain.strip()) < STUB_PLAIN_RATIO * len(stripped.strip()):
-            return stripped
+            return stripped, mismatch
     if plain is not None:
-        return plain
+        return plain, mismatch
     if markup is not None:
-        return _strip_html(markup)
-    return ""
+        return _strip_html(markup), mismatch
+    return "", 0
 
 
 def _subject(message) -> str:
@@ -143,7 +184,7 @@ def _extract(message, source_file: str, position: int) -> tuple[dict | None, str
     subject = _subject(message)
     if PSEUDO_SUBJECT in subject:
         return None, "pseudo_message"
-    body = _body(message)
+    body, link_text_mismatch = _body(message)
     if not body.strip():
         return None, "empty_body"
     message_id = message.get("Message-ID", "").strip().strip("<>").strip()
@@ -154,6 +195,7 @@ def _extract(message, source_file: str, position: int) -> tuple[dict | None, str
         # Kept beside `text` for citation and subject-level stats; `text` already
         # contains it, so model input is unchanged.
         "subject": subject.strip(),
+        "link_text_mismatch": link_text_mismatch,
     }, None
 
 
@@ -216,6 +258,23 @@ def load(
 ) -> pd.DataFrame:
     """The labeled corpus, without the drop accounting."""
     return load_report(raw_dir, manifest, out)[0]
+
+
+def split(
+    frame: pd.DataFrame, test_size: float = TEST_SIZE, seed: int = SEED
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Stratified train/test split, produced once and reused by every consumer.
+
+    Stratified because the positive class is ~19 % of the corpus; an unstratified
+    split can hand the test set a materially different base rate and make the
+    metrics in [[Evaluation]] incomparable between runs.
+    """
+    from sklearn.model_selection import train_test_split
+
+    train, test = train_test_split(
+        frame, test_size=test_size, random_state=seed, stratify=frame["label"]
+    )
+    return train.reset_index(drop=True), test.reset_index(drop=True)
 
 
 if __name__ == "__main__":

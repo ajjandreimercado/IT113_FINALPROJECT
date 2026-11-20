@@ -23,69 +23,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import corpus  # noqa: E402
+from src.patterns import (  # noqa: E402
+    PATTERNS,
+    REPLY_PREFIX,
+    RISKY_ATTACHMENT_EXTENSIONS,
+)
 
 OUT = Path("reports/eda/pattern_probes.json")
 EXAMPLES_PER_PATTERN = 3
-
-PATTERNS: dict[str, str] = {
-    "credential_harvesting": (
-        r"\b(?:verify|validate|confirm|re-?enter|re-?activate|update|renew)\b"
-        r"[^.\n]{0,40}\b(?:password|account|login|sign[- ]?in|credentials?|"
-        r"e-?mail address|mailbox|membership)\b"
-        r"|\bpassword (?:expired|expiration|validation|reset)\b"
-        r"|\b(?:disk quota|mailbox (?:storage )?(?:full|quota))\b"
-    ),
-    "urgency_deadline_pressure": (
-        r"\b(?:urgent(?:ly)?|immediately|right away|asap|within \d+ ?(?:hours?|hrs?|days?)|"
-        r"final (?:warning|notice|reminder)|last warning|action required|"
-        r"will be (?:suspended|terminated|closed|deactivated|deleted)|"
-        r"expire[sd]?|expiring|overdue)\b"
-    ),
-    "authority_impersonation": (
-        r"\b(?:hr department|human resources department|help ?desk|it (?:support|department|"
-        r"helpdesk|service ?desk)|system(?:s)? administrator|payroll department|"
-        r"security team|account team|billing department)\b"
-    ),
-    "brand_impersonation": (
-        r"\b(?:paypal|amazon|prime video|microsoft|office ?365|outlook|onedrive|sharepoint|"
-        r"netflix|apple|icloud|dhl|fedex|ups|usps|wetransfer|dropbox|docusign|geek ?squad|"
-        r"norton|mcafee|chase|wells fargo|bank of america|m& ?t bank|hmrc|\bato\b|\birs\b)\b"
-    ),
-    "file_share_lure": (
-        r"(?:shared (?:a |an )?(?:file|document|folder|report)|item shared with you|"
-        r"you(?:'ve| have)? received a[^.\n]{0,30}document|new document received|"
-        r"view (?:the )?(?:document|file)|download (?:the )?(?:attachment|document|file))"
-    ),
-    "delivery_pretext": (
-        r"\b(?:package|parcel|shipment|shipping|delivery|courier|customs|"
-        r"tracking (?:number|code|id))\b"
-    ),
-    "invoice_payment_fraud": (
-        r"\b(?:invoices?|remittances?|purchase orders?|"
-        r"payment (?:receipts?|received|advices?|advce)|"
-        r"wire transfers?|bank (?:details|transfers?)|swift code|"
-        r"billing (?:statements?|service))"
-    ),
-    "callback_lure_phone_number": (
-        r"(?:\bcall (?:us|now|immediately|our|this)\b|toll[- ]?free|helpline|"
-        r"customer (?:care|support|service) (?:number|line))"
-        r"|\+?1?[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b"
-    ),
-    "lookalike_or_opaque_link": (
-        r"https?://\d{1,3}(?:\.\d{1,3}){3}"
-        r"|https?://[^/\s\"'<>]*(?:secure[-.]|[-.]secure|verify|login|signin|account|"
-        r"update|billing)[^/\s\"'<>]*"
-        r"|https?://[^/\s\"'<>]*\.(?:xyz|top|buzz|click|icu|cfd|sbs|ru|cn|tk|monster)"
-        r"(?=[:/?\#\s\"'<>]|$)"
-    ),
-}
-
-# Attachment extensions that carry executable or macro-capable payloads.
-DANGEROUS_EXTENSIONS = {
-    ".exe", ".scr", ".pif", ".com", ".bat", ".cmd", ".js", ".jse", ".vbs", ".vbe",
-    ".wsf", ".hta", ".jar", ".lnk", ".iso", ".img", ".zip", ".rar", ".7z", ".ace",
-    ".docm", ".xlsm", ".pptm", ".xls", ".doc", ".rtf", ".htm", ".html", ".svg",
-}
 
 
 def probe_text(frame: pd.DataFrame) -> dict:
@@ -140,7 +85,7 @@ def probe_attachments(raw_dir: Path = corpus.RAW_DIR) -> dict:
             carriers[label] += 1
             extensions = {Path(n).suffix.lower() for n in names}
             per_class[label].update(extensions)
-            risky = extensions & DANGEROUS_EXTENSIONS
+            risky = extensions & RISKY_ATTACHMENT_EXTENSIONS
             if risky:
                 dangerous[label] += 1
                 if label == 1 and len(examples) < 6:
@@ -167,9 +112,6 @@ def probe_attachments(raw_dir: Path = corpus.RAW_DIR) -> dict:
         },
         "examples": examples,
     }
-
-
-REPLY_PREFIX = re.compile(r"^\s*(?:re|fw|fwd)\s*:", re.IGNORECASE)
 
 
 def probe_forged_threads(raw_dir: Path = corpus.RAW_DIR) -> dict:

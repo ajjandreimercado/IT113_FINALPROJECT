@@ -131,7 +131,14 @@ def test_both_classes_present_and_labels_binary(raw_dir):
 
 def test_required_columns_for_citation(raw_dir):
     df = corpus.load(raw_dir, MANIFEST)
-    assert list(df.columns) == ["text", "label", "source_file", "message_id", "subject"]
+    assert list(df.columns) == [
+        "text",
+        "label",
+        "source_file",
+        "message_id",
+        "subject",
+        "link_text_mismatch",
+    ]
     assert df[df["message_id"] == "phish-1@example.invalid"].iloc[0]["subject"] == (
         "Urgent: verify your account"
     )
@@ -219,6 +226,33 @@ def test_substantive_plain_part_still_wins(raw_dir):
     text = corpus.load(raw_dir, {"plain-wins.mbox": 1}).iloc[0]["text"]
     assert "<" not in text
     assert text.count("minutes of yesterday") == 10
+
+
+def test_displayed_host_differing_from_href_is_counted(raw_dir):
+    """"Click paypal.com" pointing elsewhere is the classic deceptive-link pattern."""
+    mbox = raw_dir / "mismatch.mbox"
+    mbox.write_text(
+        html_only_message(
+            "Account notice",
+            '<html><body>'
+            '<a href="http://cheap-host.example.invalid/p">www.paypal.com</a>'
+            '<a href="https://lists.example.org/archive">lists.example.org</a>'
+            '<a href="https://plain.example.net/x">click here</a>'
+            "</body></html>",
+            "mismatch-1@example.invalid",
+        ),
+        encoding="utf-8",
+    )
+    row = corpus.load(raw_dir, {"mismatch.mbox": 1}).iloc[0]
+    # Only the first anchor shows a host that disagrees with its target.
+    assert row["link_text_mismatch"] == 1
+
+
+def test_plain_text_message_has_no_link_mismatch(raw_dir):
+    row = corpus.load(raw_dir, MANIFEST)
+    assert (row["link_text_mismatch"] >= 0).all()
+    plain = row[row["message_id"] == "ham-1@example.invalid"].iloc[0]
+    assert plain["link_text_mismatch"] == 0
 
 
 def test_non_email_helper_files_are_skipped(raw_dir):
