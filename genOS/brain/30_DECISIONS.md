@@ -12,6 +12,7 @@ See `AGENTS.md` → Ownership.
 
 | ID | Status | Date | Title |
 |----|--------|------|-------|
+| DEC-009 | accepted | 2026-11-20 | Threshold chosen from error cost; stability by repeated hold-out |
 | DEC-008 | accepted | 2026-11-20 | Campaign-aware split: resends of one message stay on one side |
 | DEC-007 | accepted | 2026-11-20 | Normalize corpus identity and era markers; report a leakage-free floor |
 | DEC-006 | accepted | 2026-11-20 | Logistic regression as the chosen model, naive Bayes as the baseline |
@@ -37,6 +38,28 @@ See `AGENTS.md` → Ownership.
 ---
 
 ## Decisions
+
+### DEC-009: Threshold chosen from error cost; stability by repeated hold-out
+- **Status:** accepted
+- **Date:** 2026-11-20
+- **Reason:** Two methodology choices in M3 that an examiner may question.
+  (1) **Threshold.** 0.5 is an arbitrary default and measurably a worse operating point here:
+  at 0.42 the model delivers 3 phishing messages instead of 12 while blocking 6 legitimate
+  messages instead of 5, so it dominates the default on both error types. The threshold is
+  therefore reported as the cost-minimising point across false-negative:false-positive ratios
+  of 1:1, 5:1, 10:1 and 25:1, with 0.42 recommended (optimal for 1:1 through 5:1). Fixing a
+  single cost ratio would be inventing an organisational judgement the project cannot measure.
+  (2) **Stability.** k-fold cross-validation is not used because the split must be stratified
+  on a 20 % positive class *and* keep whole campaigns on one side, and no sklearn grouped
+  splitter stratifies — `StratifiedGroupKFold` was measured producing a 72.5 %-positive fold
+  (DEC-008). Five repeated hold-outs with the project's own splitter give the spread without
+  giving up either property.
+- **Impact:** `reports/EVALUATION.md` §3-§4 and `reports/model/evaluation.json` carry both.
+  Measured spread over five seeds: F1 0.9177 +/- 0.0289, recall 0.8917 +/- 0.0466. Recall is
+  the unstable metric and it is the security-critical one, so any single-split recall figure
+  must be quoted with that spread. The recommended threshold is indicative, not calibrated: a
+  deployment re-derives it on its own traffic.
+- **Supersedes:** none
 
 ### DEC-008: Campaign-aware split: resends of one message stay on one side
 - **Status:** accepted
