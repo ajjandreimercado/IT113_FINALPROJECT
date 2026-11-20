@@ -1,0 +1,86 @@
+{
+  "generated_on": "2026-11-20",
+  "chosen_model": "logistic_regression",
+  "algorithm_baseline": "naive_bayes",
+  "leakage_free_floor": "security_features_only",
+  "seed": 42,
+  "test_size": 0.2,
+  "rows": {
+    "train": 1619,
+    "test": 405
+  },
+  "positives": {
+    "train": 308,
+    "test": 77
+  },
+  "security_features": {
+    "pattern:credential_harvesting": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73A, lift 76.63.",
+    "pattern:urgency_deadline_pressure": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73D, lift 6.39.",
+    "pattern:authority_impersonation": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73E, lift 11.35.",
+    "pattern:brand_impersonation": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.83.",
+    "pattern:file_share_lure": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73B, lift 138.36.",
+    "pattern:delivery_pretext": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.16.",
+    "pattern:invoice_payment_fraud": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73C, lift 39.73.",
+    "pattern:callback_lure_phone_number": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.16.",
+    "pattern:lookalike_or_opaque_link": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73G, lift 2.0.",
+    "link:text_host_mismatch": "Anchor text shows one host while the href points at another - the deceptive-link pattern. Computed in src/corpus.py while text and target are still paired. Lift 3.11.",
+    "link:recipient_in_url": "The victim's own address is embedded in a link's query string, so the phishing page can personalise its fake login form. Lift 4.77.",
+    "len:log_words": "A phishing message carries no thread history, signature block or quoted reply because it only has to move the reader to one action. Median 84 words against 188 for legitimate mail."
+  },
+  "results": {
+    "logistic_regression": {
+      "train": {
+        "accuracy": 0.9839,
+        "precision_phishing": 0.9379,
+        "recall_phishing": 0.9805,
+        "f1_phishing": 0.9587
+      },
+      "test": {
+        "accuracy": 0.9605,
+        "precision_phishing": 0.8675,
+        "recall_phishing": 0.9351,
+        "f1_phishing": 0.9
+      },
+      "n_features": {
+        "lexical": 50000,
+        "security": 12
+      }
+    },
+    "naive_bayes": {
+      "train": {
+        "accuracy": 0.8604,
+        "precision_phishing": 1.0,
+        "recall_phishing": 0.2662,
+        "f1_phishing": 0.4205
+      },
+      "test": {
+        "accuracy": 0.8593,
+        "precision_phishing": 1.0,
+        "recall_phishing": 0.2597,
+        "f1_phishing": 0.4124
+      },
+      "n_features": {
+        "lexical": 50000,
+        "security": 12
+      }
+    },
+    "security_features_only": {
+      "train": {
+        "accuracy": 0.8604,
+        "precision_phishing": 0.5967,
+        "recall_phishing": 0.8214,
+        "f1_phishing": 0.6913
+      },
+      "test": {
+        "accuracy": 0.8543,
+        "precision_phishing": 0.5918,
+        "recall_phishing": 0.7532,
+        "f1_phishing": 0.6629
+      },
+      "n_features": {
+        "lexical": 0,
+        "security": 12
+      }
+    }
+  }
+}
