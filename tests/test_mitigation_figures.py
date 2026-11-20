@@ -76,8 +76,9 @@ def test_attachment_figures_match(artifacts):
         assert f"{count} of {total:,}" in report, f"{klass} attachment count not cited"
         assert f"{share:.2f} %" in report
     assert f"{attachments['with_dangerous_extension']['phishing']} flagged" in report
+    # Units: probe.py counts MESSAGES carrying the extension, not attachments.
     extension, extension_count = attachments["top_extensions"]["phishing"][0]
-    assert f"{extension_count} are `{extension}`" in report
+    assert f"{extension_count} carry an `{extension}` attachment" in report
 
 
 def test_forged_thread_figures_match(artifacts):
