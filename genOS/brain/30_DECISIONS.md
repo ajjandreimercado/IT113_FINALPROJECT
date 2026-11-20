@@ -45,7 +45,9 @@ See `AGENTS.md` → Ownership.
 - **Reason:** Two methodology choices in M3 that an examiner may question.
   (1) **Threshold.** 0.5 is an arbitrary default and measurably a worse operating point here:
   at 0.42 the model delivers 3 phishing messages instead of 12 while blocking 6 legitimate
-  messages instead of 5, so it dominates the default on both error types. The threshold is
+  messages instead of 5 — not free, but a 9-for-1 exchange that is favourable at any cost
+  ratio from 1:1 upward, and better on every aggregate metric (F1 0.9480 against 0.8957).
+  The threshold is
   therefore reported as the cost-minimising point across false-negative:false-positive ratios
   of 1:1, 5:1, 10:1 and 25:1, with 0.42 recommended (optimal for 1:1 through 5:1). Fixing a
   single cost ratio would be inventing an organisational judgement the project cannot measure.

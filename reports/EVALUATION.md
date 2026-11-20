@@ -89,17 +89,19 @@ the alternatives:
 | 10:1 | 0.28 | 0.8400 | 0.9882 | **1** | 16 |
 | 25:1 | 0.28 | 0.8400 | 0.9882 | 1 | 16 |
 
-*Interpretation.* Moving from 0.50 to **0.42 stops nine more phishing messages at the
-price of one additional blocked legitimate message** — better on both counts than the
-default, which is why the cost-optimal threshold at a 1:1 ratio is already below 0.5.
-Going further to 0.28 buys two more catches for ten more blocked messages; that trade is
-only worth it if a delivered phish is judged to cost at least ten withheld messages.
+*Interpretation.* Moving from 0.50 to **0.42 stops nine more phishing messages for one
+additional blocked legitimate message** (12 → 3 delivered, 5 → 6 blocked). It is not free
+— one more person loses a legitimate message — but a 9-for-1 exchange is favourable at
+*any* cost ratio from 1:1 upward, which is why the cost-optimal threshold is already below
+0.5 even when the two errors are weighted equally. Going further to 0.28 buys two more
+catches for ten more blocked messages; that trade is only worth it if a delivered phish is
+judged to cost at least ten withheld messages.
 
-**Recommendation:** operate at **0.42**. It is the cost-optimal point for any ratio
-between 1:1 and 5:1, it dominates the default on both error types, and it keeps the
-blocked-legitimate rate at 1.8 % (6 of 328), which is defensible to the people whose mail
-is being withheld. A deployment that quarantines rather than deletes could justify 0.28;
-one that deletes should not.
+**Recommendation:** operate at **0.42**. It is the cost-optimal point for every ratio from
+1:1 to 5:1, it is better on every aggregate metric than the default (F1 0.9480 against
+0.8957, accuracy 0.9782 against 0.9588), and it keeps the blocked-legitimate rate at 1.8 %
+(6 of 328), which is defensible to the people whose mail is being withheld. A deployment
+that quarantines rather than deletes could justify 0.28; one that deletes should not.
 
 All figures in this section come from one split's scores, so the threshold is indicative,
 not calibrated. A deployment would re-derive it on its own traffic.
