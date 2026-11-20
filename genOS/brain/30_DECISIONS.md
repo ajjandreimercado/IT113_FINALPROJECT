@@ -56,11 +56,21 @@ See `AGENTS.md` → Ownership.
   splitter stratifies — `StratifiedGroupKFold` was measured producing a 72.5 %-positive fold
   (DEC-008). Five repeated hold-outs with the project's own splitter give the spread without
   giving up either property.
+- **Amended after review (2026-11-20):** two corrections. (a) The threshold must be reported as a
+  **midpoint between adjacent achievable scores**, never an observed score: the optimum 0.415120
+  was exactly the score of a held-out phishing message, so publishing "0.42" crossed it and the
+  metrics quoted beside the recommendation belonged to a different operating point. The
+  recommended threshold is **0.4039 (reported as 0.40)**. (b) The break-even against the looser
+  0.2808 threshold is **5:1**, not the 10:1 first published: cost 3r + 6 against 1r + 16 are
+  equal at r = 5, so 0.28 is better for every ratio above 5.
 - **Impact:** `reports/EVALUATION.md` §3-§4 and `reports/model/evaluation.json` carry both.
   Measured spread over five seeds: F1 0.9177 +/- 0.0289, recall 0.8917 +/- 0.0466. Recall is
   the unstable metric and it is the security-critical one, so any single-split recall figure
   must be quoted with that spread. The recommended threshold is indicative, not calibrated: a
-  deployment re-derives it on its own traffic.
+  deployment re-derives it on its own traffic. Review also established how much weaker repeated
+  hold-out is than k-fold, and `reports/EVALUATION.md` §3 now states it: the five held-out sets
+  overlap 16.79-23.95 %, **32.36 % of the corpus is never held out at all**, and a standard
+  deviation from five samples has a 95 % confidence interval of roughly 0.028-0.134.
 - **Supersedes:** none
 
 ### DEC-008: Campaign-aware split: resends of one message stay on one side
