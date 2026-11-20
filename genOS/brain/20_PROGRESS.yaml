@@ -14,27 +14,28 @@ last_agent: "claude-code"
 last_ide: "claude-code"
 
 # ID only — resolve objective/criteria in 50_ROADMAP.md
-current_milestone: "M2"
+current_milestone: "M3"
 
 # Active scene or primary file in focus, if any
 current_scene: null
 
 # System file basenames under brain/systems/ (without .md) to load on BOOT
 systems_in_scope:
-  - DataPipeline
-  - FeatureEngineering
+  - Evaluation
   - ThreatClassifier
+  - VulnerabilityAssessment
 
 # Sole in-progress list (do not duplicate into Backlog)
-working_on:
-  - "M2 implementation complete and committed (b48ac86); independent code review not yet run, so M2 stays active rather than done"
+working_on: []
 
 # Known bugs or risks
 known_issues:
   - "Temporal/source confound: benign class is 2003 SpamAssassin, phishing class is 2024 Nazario. Headers are discarded per DEC-005, but style drift remains. M3 must inspect feature importances for era artifacts rather than assume phishing semantics"
   - "The two classes are not flattened by the same route: phishing is mostly HTML (link targets appended as long tokens), benign mostly plain text. Length and token-shape features partly measure the parser - see reports/VULNERABILITY_ASSESSMENT.md section 2"
-  - "Topical domain shift remains after DEC-007 normalization: the benign class's mailing-list register (list, mailing list, users, linux, wrote) still weighs toward legitimate, and Spanish tokens weigh toward phishing because only the phishing class contains Spanish. Not fixable by normalization - M3 must read feature importances against reports/MODEL_DEVELOPMENT.md section 3"
-  - "Held-out metrics are single-split at threshold 0.5 (accuracy 0.9605, precision 0.8675, recall 0.9351, F1 0.9000). Cross-validation and a cost-chosen threshold are M3 work, so these numbers must not be quoted as final"
+  - "Source difference remains after DEC-007/DEC-008: the strongest weights toward legitimate are now conversational English (it, that, but, wrote) because the benign class is human discussion threads while the phishing class is machine-generated solicitation. Spanish tokens and MIME residue (cid, base64, png) also still carry weight, and Spanish tokens weigh toward phishing because only the phishing class contains Spanish. Not fixable by normalization - M3 must read feature importances against reports/MODEL_DEVELOPMENT.md section 3"
+  - "Held-out metrics are single-split at threshold 0.5 (accuracy 0.9588, precision 0.9359, recall 0.8588, F1 0.8957). Cross-validation and a cost-chosen threshold are M3 work, so these numbers must not be quoted as final"
+  - "link:text_host_mismatch has lift 0.88 (slightly inverted) once its parser artifacts were fixed: legitimate 2003 newsletters route brand-named anchors through click-trackers just as phishers use lookalike hosts. It is kept as a named deliverable but M3 must NOT read its coefficient as evidence for the deceptive-link finding"
+  - "Deferred Minor review findings, all in reports/MODEL_DEVELOPMENT.md section 6: strip_accents is dead config under a custom preprocessor; Cyrillic homoglyphs do predictive work as anonymous vocabulary and deserve a named feature in M3; max_features=50000 drops 15,445 of 65,445 admitted terms"
   - "fetch() in src/corpus.py records SHA-256 digests but does not verify them against data/PROVENANCE.md"
   - "Proximity probe regexes for patterns A and B cannot span a wrapped line, so both counts are slight under-counts (disclosed as limitation 7)"
 
@@ -42,4 +43,4 @@ known_issues:
 blocked: []
 
 # Self-contained SHUTDOWN summary
-session_summary: "M2 implemented, not yet reviewed. Split: corpus.split() is stratified 80/20, seed 42, produced once in src/corpus.py - 1,619 train (308 phishing) / 405 test (77 phishing). Features: 12 security features in src/features.py, nine of them the attack patterns from src/patterns.py (shared with scripts/probe.py so model and assessment cannot drift), plus link:text_host_mismatch (new link_text_mismatch column computed during parsing, lift 3.11), link:recipient_in_url (lift 4.77) and len:log_words. URL count and distinct-host count were measured and REJECTED for having no class signal. Model: TF-IDF (50k features, 1-2 grams) + security features -> LogisticRegression(class_weight=balanced), with MultinomialNB as the reported baseline and a security-features-only variant as the leakage-free floor (DEC-006). Run with: python -m scripts.train. CRITICAL FINDING, fixed: the first model scored 98.27 percent accuracy by learning the corpus, not the attack - top weights were the recipient's own name and domain (monkey, jose), https vs http, the literal 2024, and 2003 mailing-list hostnames. features.normalize() now strips quoted header lines, addresses, URLs and numbers, and DELETES recipient identity (a placeholder for it became the strongest weight). Honest result: accuracy 0.9605, F1 0.9000; naive Bayes F1 0.4124 (recall 0.2597); security-only floor F1 0.6629. Top weights are now the five high-lift attack patterns (DEC-007). 44 tests pass. Commits b48ac86 (code) on main. NEXT: the M1 review caught a Critical defect that measurement alone missed, so run the same independent fresh-context review on M2 before marking it done; then M3 (evaluation, cross-validation, cost-chosen threshold, feature-importance mapping back onto the attack patterns)."
+session_summary: "M2 closed after an independent review and its fix pass. Pipeline: corpus.split() is stratified AND campaign-aware (DEC-008) - messages grouped at cosine 0.9 over normalized text, 1,860 groups over 2,024 rows, whole groups drawn per class, zero campaigns straddling; train 1,611 (300 phishing) / test 413 (85). Features: 12 security features (src/features.py) with written rationales and measured lift, nine of them the M1 attack patterns from src/patterns.py; the block is MaxAbsScaler-scaled. Model: TF-IDF(normalize(text)) + security -> LogisticRegression(class_weight=balanced). Held out: accuracy 0.9588, precision 0.9359, recall 0.8588, F1 0.8957. Baselines: naive Bayes F1 0.6822 (recall 0.5176), security-features-only floor F1 0.6203. Run: python -m scripts.train (fetches corpora first). The review found 1 Critical + 5 Important, all fixed: naive Bayes was swamped by an unscaled len:log_words column so its published recall of 0.26 was a wiring artifact (now 0.52); campaign resends straddled the split; the report called the mailing-list signal irreducible when the ILUG footer and [ILUG] subject tag were strippable (ilug 471 -> 27 legitimate messages); link_text_mismatch counted parser artifacts and its real lift is 0.88, slightly INVERTED, because 2003 newsletters use click-trackers like phishers use lookalike hosts - do not read its coefficient as the deceptive-link finding; train failed on a clean checkout; one figure was unreproducible. Nine Minor findings deferred, listed in reports/MODEL_DEVELOPMENT.md section 6. Commits b48ac86, 1b8164e, a9e0735 on main; 50 tests pass. M3 is now active: cross-validation, confusion matrix, a threshold chosen from the asymmetric cost, error analysis, and mapping feature importances back onto the attack patterns - reading them against MODEL_DEVELOPMENT.md section 3, since conversational register, Spanish tokens and MIME residue are still in the model."

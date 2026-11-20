@@ -4,8 +4,9 @@
 Own the path from a raw public phishing corpus to a clean, labeled, reproducibly split dataset that every other code system consumes.
 
 ## Status
-`active` — acquisition, parsing and labeling are implemented and under test (M1). The fixed-seed stratified
-train/test split now exists as `corpus.split()` and is the only split any consumer may use.
+`active` — acquisition, parsing and labeling are implemented and under test (M1). The fixed-seed stratified,
+**campaign-aware** split exists as `corpus.split()` and is the only split any consumer may use
+(`[[30_DECISIONS]]` DEC-008).
 
 ## Responsibilities
 - Dataset acquisition, provenance recording (source URL, license, retrieval date), and local storage layout
@@ -18,13 +19,16 @@ train/test split now exists as `corpus.split()` and is the only split any consum
 
 ## Runtime References
 - `src/corpus.py` — `fetch()` (download + SHA-256), `load_report()` (parse → frame + drop counts),
-  `load()`, `split()` (stratified, `TEST_SIZE=0.2`, `SEED=42`)
+  `load()`, `campaign_groups()` (cosine 0.9 clustering), `split()` (stratified + campaign-aware,
+  `TEST_SIZE=0.2`, `SEED=42`)
 - `tests/test_corpus.py` — loader contract, 16 tests, no network
 - `data/PROVENANCE.md` — sources, licenses, digests, frozen counts
 - `data/raw/`, `data/processed/corpus.csv` — gitignored artifacts
 
 ## Invariants
 - The split happens **before** any fitting, vectorizing, or statistic that touches the target. No transformer is fit on test data.
+- Exact-text deduplication is not enough on its own: campaign resends differ only in a tracking
+  URL or reference number, so the split groups near-duplicates and draws whole groups.
 - Random seeds are fixed and recorded; two runs on the same input produce the same split.
 - Dataset provenance is recorded in the repo, never only in chat or in someone's memory.
 - Raw downloaded data is never edited in place — cleaning writes a derived artifact.

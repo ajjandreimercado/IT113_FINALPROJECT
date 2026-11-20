@@ -4,8 +4,9 @@
 Own model selection, training, and prediction for phishing detection — the "working AI/ML model" Expected Output.
 
 ## Status
-`active` — trained and reproducible; held out accuracy 0.9605, F1 0.9000 on the
-phishing class. Awaiting independent code review before M2 is marked done.
+`stable` for M2 — trained, reproducible, reviewed. Held out accuracy 0.9588,
+F1 0.8957 on the phishing class, single split at threshold 0.5. Reopens in M3 for
+cross-validation, a cost-chosen threshold and error analysis.
 
 ## Responsibilities
 - Algorithm choice and its written justification against at least one considered alternative
