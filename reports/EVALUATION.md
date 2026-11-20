@@ -246,7 +246,10 @@ lowest-lift of the strong patterns (6.4 against 138.4 for the file-share lure).
 combination with a credential, file-share or payment cue it is valuable; on its own it
 blocks renewal reminders. The arithmetic supports this directly — removing urgency's
 contribution drops all five below the decision boundary (0.786 → 0.424, 0.625 → 0.251,
-0.581 → 0.218, 0.552 → 0.198, 0.505 → 0.170).
+0.581 → 0.218, 0.552 → 0.198, 0.505 → 0.170). Those are the sigmoid of each message's logit
+less urgency's coefficient of 1.6067, which is its *full* contribution here: the pattern
+features are binary and the scaler maps them to [0, 1], so a fired pattern contributes
+exactly its coefficient.
 
 ## 6. Feature importances, mapped back to the attack patterns
 
