@@ -51,16 +51,34 @@ def test_cost_optimal_threshold_tightens_when_errors_cost_the_same():
     actual = np.array([0, 1, 0, 1])
     scores = np.array([0.1, 0.3, 0.5, 0.9])
     # Equal costs: catching the 0.3 phish costs one false positive, so both options
-    # cost 1. The tie is broken toward the quieter model.
-    assert evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=1) == pytest.approx(0.9)
+    # cost 1. The tie is broken toward the quieter model, i.e. the 0.9 message only —
+    # reported as the midpoint between 0.5 and 0.9 (see the next test for why).
+    assert evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=1) == pytest.approx(0.7)
 
 
 def test_cost_optimal_threshold_loosens_when_misses_cost_more():
     actual = np.array([0, 1, 0, 1])
     scores = np.array([0.1, 0.3, 0.5, 0.9])
     # A delivered phish now costs 10 blocked messages, so accepting one false
-    # positive to catch the second phish is worth it.
-    assert evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=10) == pytest.approx(0.3)
+    # positive to catch the second phish is worth it: the 0.3 message must be caught,
+    # which the midpoint between 0.1 and 0.3 achieves.
+    assert evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=10) == pytest.approx(0.2)
+
+
+def test_returned_threshold_is_not_a_score_so_rounding_cannot_change_it():
+    """Review caught this: the optimum sat exactly on a held-out message's score.
+
+    Reported to two decimals it crossed that message, so the published metrics
+    belonged to a different operating point than the published threshold. Returning
+    the midpoint between adjacent achievable scores leaves room to round.
+    """
+    actual = np.array([0, 0, 1, 1])
+    scores = np.array([0.10, 0.40, 0.4151, 0.95])
+    threshold = evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=5)
+    assert threshold not in set(scores.tolist())
+    strict = evaluation.metrics_at(actual, scores, threshold)
+    rounded = evaluation.metrics_at(actual, scores, round(threshold, 2))
+    assert strict["confusion"] == rounded["confusion"]
 
 
 def test_cost_optimal_threshold_rejects_a_nonsensical_cost():

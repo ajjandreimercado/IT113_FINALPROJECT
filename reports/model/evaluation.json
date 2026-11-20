@@ -35,14 +35,14 @@
     }
   },
   "cost_optimal_thresholds": {
-    "1:1": 0.4151200238989882,
-    "5:1": 0.4151200238989882,
-    "10:1": 0.284630489904554,
-    "25:1": 0.284630489904554
+    "1:1": 0.4039152976963526,
+    "5:1": 0.4039152976963526,
+    "10:1": 0.2808288523057182,
+    "25:1": 0.2808288523057182
   },
   "held_out_at_cost_optimal": {
     "1:1": {
-      "threshold": 0.4151,
+      "threshold": 0.4039,
       "accuracy": 0.9782,
       "precision_phishing": 0.9318,
       "recall_phishing": 0.9647,
@@ -55,7 +55,7 @@
       }
     },
     "5:1": {
-      "threshold": 0.4151,
+      "threshold": 0.4039,
       "accuracy": 0.9782,
       "precision_phishing": 0.9318,
       "recall_phishing": 0.9647,
@@ -68,7 +68,7 @@
       }
     },
     "10:1": {
-      "threshold": 0.2846,
+      "threshold": 0.2808,
       "accuracy": 0.9588,
       "precision_phishing": 0.84,
       "recall_phishing": 0.9882,
@@ -81,7 +81,7 @@
       }
     },
     "25:1": {
-      "threshold": 0.2846,
+      "threshold": 0.2808,
       "accuracy": 0.9588,
       "precision_phishing": 0.84,
       "recall_phishing": 0.9882,
@@ -116,7 +116,8 @@
           "true_positive": 73
         },
         "seed": 42,
-        "test_rows": 413
+        "test_rows": 413,
+        "test_positive_rate": 0.2058
       },
       {
         "threshold": 0.5,
@@ -131,7 +132,8 @@
           "true_positive": 72
         },
         "seed": 7,
-        "test_rows": 405
+        "test_rows": 405,
+        "test_positive_rate": 0.1901
       },
       {
         "threshold": 0.5,
@@ -146,7 +148,8 @@
           "true_positive": 73
         },
         "seed": 13,
-        "test_rows": 405
+        "test_rows": 405,
+        "test_positive_rate": 0.1901
       },
       {
         "threshold": 0.5,
@@ -161,7 +164,8 @@
           "true_positive": 66
         },
         "seed": 2024,
-        "test_rows": 406
+        "test_rows": 406,
+        "test_positive_rate": 0.1921
       },
       {
         "threshold": 0.5,
@@ -176,7 +180,8 @@
           "true_positive": 67
         },
         "seed": 99,
-        "test_rows": 405
+        "test_rows": 405,
+        "test_positive_rate": 0.1901
       }
     ],
     "summary": {
@@ -204,6 +209,14 @@
         "min": 0.8859,
         "max": 0.9481
       }
+    },
+    "coverage": {
+      "rows_held_out_at_least_once": 1369,
+      "corpus_rows": 2024,
+      "never_held_out": 655,
+      "never_held_out_share": 0.3236,
+      "pairwise_overlap_min": 0.1679,
+      "pairwise_overlap_max": 0.2395
     }
   },
   "error_profile": {
@@ -223,8 +236,10 @@
   "importances": {
     "coefficient_vs_measured_lift": {
       "spearman_rho": 0.9121,
-      "p_value": 0.0006,
-      "n_patterns": 9
+      "p_value_t_approximation": 0.0006,
+      "p_value_exact_permutation": 0.001433,
+      "n_patterns": 9,
+      "distinct_lift_values": 8
     },
     "security_features": {
       "pattern:credential_harvesting": {
@@ -283,13 +298,13 @@
       },
       "link:text_host_mismatch": {
         "coefficient": 0.1793,
-        "measured_lift": null,
+        "measured_lift": 0.88,
         "assessment_section": null,
         "rationale": "Anchor text shows one host while the href points at another - the deceptive-link pattern. Computed in src/corpus.py while text and target are still paired. Measured WEAK in this corpus (lift 0.88, slightly inverted): legitimate 2003 newsletters route brand-named anchors through their own click-trackers, which is structurally the same thing. Kept because it is a named deliverable and may still contribute in combination, not because it discriminates alone. Lift 0.88."
       },
       "link:recipient_in_url": {
         "coefficient": 1.2218,
-        "measured_lift": null,
+        "measured_lift": 4.77,
         "assessment_section": null,
         "rationale": "The victim's own address is embedded in a link's query string, so the phishing page can personalise its fake login form. Lift 4.77."
       },
@@ -336,6 +351,30 @@
       {
         "term": "notification",
         "coefficient": 1.184
+      },
+      {
+        "term": "urltoken",
+        "coefficient": 1.1349
+      },
+      {
+        "term": "payment",
+        "coefficient": 1.0949
+      },
+      {
+        "term": "your email",
+        "coefficient": 1.092
+      },
+      {
+        "term": "this email",
+        "coefficient": 1.027
+      },
+      {
+        "term": "de",
+        "coefficient": 1.0143
+      },
+      {
+        "term": "para",
+        "coefficient": 0.979
       }
     ],
     "top_lexical_toward_legitimate": [
@@ -394,8 +433,30 @@
       {
         "term": "when",
         "coefficient": -0.7152
+      },
+      {
+        "term": "on",
+        "coefficient": -0.7072
       }
     ],
     "vocabulary_size": 50000
+  },
+  "mean_absolute_contributions": {
+    "security_features": {
+      "pattern:credential_harvesting": 0.0537,
+      "pattern:urgency_deadline_pressure": 0.1439,
+      "pattern:authority_impersonation": 0.0195,
+      "pattern:brand_impersonation": 0.0522,
+      "pattern:file_share_lure": 0.0553,
+      "pattern:delivery_pretext": 0.0441,
+      "pattern:invoice_payment_fraud": 0.0305,
+      "pattern:callback_lure_phone_number": 0.0009,
+      "pattern:lookalike_or_opaque_link": 0.0105,
+      "link:text_host_mismatch": 0.0024,
+      "link:recipient_in_url": 0.0858,
+      "len:log_words": 2.3266
+    },
+    "lexical_block_total": 1.8585,
+    "largest_single_lexical_term": 0.0414
   }
 }

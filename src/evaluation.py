@@ -54,19 +54,33 @@ def cost_optimal_threshold(actual, scores, false_negative_cost: float) -> float:
     Ties are broken toward the **higher** threshold, i.e. the quieter model: if two
     thresholds cost the same, prefer the one that withholds less legitimate mail, since
     an operator who stops trusting the filter is a cost the arithmetic does not capture.
+
+    The value returned is the **midpoint between adjacent achievable scores**, never an
+    observed score. Sweeping `scores >= threshold` makes every optimum land exactly on
+    some message's score, and a threshold published to two decimals then crosses that
+    message: the first version of this function returned 0.415120, the score of a held-out
+    phishing message, so a recommended "0.42" silently delivered it and the metrics printed
+    beside the recommendation belonged to a different operating point. The midpoint yields
+    the same confusion matrix with room to round.
     """
     if false_negative_cost <= 0:
         raise ValueError("false_negative_cost must be positive; a free miss has no threshold")
     actual = np.asarray(actual).astype(int)
     scores = np.asarray(scores, dtype=float)
-    best_threshold, best_cost = 1.0, None
-    for threshold in sorted(set(scores.tolist()) | {0.0, 1.0}):
+    candidates = sorted(set(scores.tolist()) | {0.0, 1.0})
+
+    best_index, best_cost = len(candidates) - 1, None
+    for index, threshold in enumerate(candidates):
         counts = confusion(actual, scores >= threshold)
         cost = false_negative_cost * counts["false_negative"] + counts["false_positive"]
         # `<=` with ascending thresholds is what breaks ties toward the quieter model.
         if best_cost is None or cost <= best_cost:
-            best_threshold, best_cost = float(threshold), cost
-    return best_threshold
+            best_index, best_cost = index, cost
+
+    chosen = candidates[best_index]
+    if best_index == 0:
+        return float(chosen)
+    return float((chosen + candidates[best_index - 1]) / 2)
 
 
 def summarize(values: list[float]) -> dict[str, float]:
