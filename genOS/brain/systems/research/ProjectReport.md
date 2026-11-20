@@ -4,7 +4,9 @@
 Own the submitted PDF report and the final presentation — the artifacts that are actually graded.
 
 ## Status
-`unstarted`
+`active` — report, submission PDF, ethics statement and defence deck are built and
+committed. **M5 cannot be closed by an agent:** its completion criterion is submission by
+2026-12-15 12:00nn, which only the humans can do, and TASK-004 (the channel) is unresolved.
 
 ## Responsibilities
 - Report structure, narrative flow, and section ownership across methodology, results, and mitigations
@@ -19,7 +21,12 @@ Own the submitted PDF report and the final presentation — the artifacts that a
 - [[MitigationStrategy]]
 
 ## Runtime References
-- _TBD_
+- `reports/FINAL_REPORT.md` — the assembled report, structured against the rubric
+- `scripts/build_report.py` — renders it; `python -m scripts.build_report`
+- `submission/group_name_IT113_Mercado_Gonzaga.pdf` — 17 pages, the graded artifact
+- Defence deck (15 slides, with speaker notes): https://claude.ai/artifact/HvDX169nTdVMjPxcPSU4VH
+- `reports/AI_USAGE_LOG.md` — the per-milestone AI disclosure, rubric E
+- `tests/test_final_report.py` — rebuilds every figure the report cites from the artifacts
 
 ## Invariants
 - Every claim traces to a committed run or a cited source. Nothing is written ahead of the evidence for it.
@@ -30,7 +37,16 @@ Own the submitted PDF report and the final presentation — the artifacts that a
 
 ## Notes
 - Carries 15 rubric points directly and gates the perceived quality of the other 85. Drafting starts from M2 onward, not at the deadline.
+- The report is rendered from markdown by a purpose-built subset renderer, not a general
+  markdown converter: no pandoc, wkhtmltopdf or weasyprint exists in this environment, and
+  reportlab was already installed. If the report needs markdown the renderer lacks, simplify
+  the report rather than growing the renderer.
 - Surnames confirmed 2026-11-20: Mercado, Gonzaga.
 
 ## Future Changes
-- _TBD_
+- **Human actions only:** confirm the submission channel (TASK-004), submit the PDF before
+  2026-12-15 12:00nn, and rehearse the deck against the rubric rather than reading it.
+- The deck is a private Artifact. It must be exported (PPTX or PDF) or shared before the
+  2026-12-16 defence; nobody else can open the link until it is shared.
+- If TASK-008 to TASK-011 are ever applied, the report's figures change and
+  `scripts.train`, `scripts.evaluate` and `scripts.build_report` must all be re-run.
