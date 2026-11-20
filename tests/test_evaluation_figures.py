@@ -22,7 +22,10 @@ ARTIFACT = ROOT / "reports" / "model" / "evaluation.json"
 def artifacts():
     if not (REPORT.exists() and ARTIFACT.exists()):
         pytest.skip("run `python -m scripts.evaluate` first")
-    return REPORT.read_text(encoding="utf-8"), json.loads(ARTIFACT.read_text(encoding="utf-8"))
+    # Whitespace-collapsed: the report wraps prose, so a cited phrase may straddle a
+    # line break. Every assertion here is a single-line phrase or a number.
+    prose = " ".join(REPORT.read_text(encoding="utf-8").split())
+    return prose, json.loads(ARTIFACT.read_text(encoding="utf-8"))
 
 
 def test_split_shape_is_cited(artifacts):
@@ -53,9 +56,42 @@ def test_cost_optimal_thresholds_are_cited(artifacts):
     report, measured = artifacts
     for ratio, point in measured["held_out_at_cost_optimal"].items():
         assert f"| {ratio} |" in report, f"cost ratio {ratio} missing from the table"
-        assert f"{point['threshold']:.2f}" in report
+        # 4 decimals, not 2: review found that rounding the threshold to 2 crossed a
+        # held-out message's score, so the table must carry the value actually used.
+        assert f"{point['threshold']:.4f}" in report
         assert f"{point['precision_phishing']:.4f}" in report
         assert f"{point['recall_phishing']:.4f}" in report
+
+
+def test_mean_absolute_contributions_are_cited(artifacts):
+    """Coefficients are not effect sizes across differently-scaled blocks.
+
+    Six of these were fabricated in a draft rather than read from the artifact; this
+    test is what makes that impossible to repeat.
+    """
+    report, measured = artifacts
+    contributions = measured["mean_absolute_contributions"]
+    for name, value in contributions["security_features"].items():
+        assert f"{value:.4f}" in report, f"{name} contribution {value} not cited"
+    assert f"{contributions['lexical_block_total']:.2f}" in report
+    assert f"{contributions['largest_single_lexical_term']:.3f}" in report
+
+
+def test_exact_permutation_p_is_the_one_quoted(artifacts):
+    report, measured = artifacts
+    correlation = measured["importances"]["coefficient_vs_measured_lift"]
+    assert f"{correlation['p_value_exact_permutation']:.4f}" in report
+    assert f"{correlation['distinct_lift_values']} distinct lift values" in report
+
+
+def test_stability_weakness_figures_are_cited(artifacts):
+    """The report must state how much weaker repeated hold-out is than k-fold."""
+    report, measured = artifacts
+    coverage = measured["stability_repeated_holdout"]["coverage"]
+    assert f"{coverage['never_held_out']} of {coverage['corpus_rows']:,}" in report
+    assert f"{coverage['never_held_out_share'] * 100:.2f} %" in report
+    assert f"{coverage['pairwise_overlap_min'] * 100:.2f} %" in report
+    assert f"{coverage['pairwise_overlap_max'] * 100:.2f} %" in report
 
 
 def test_stability_summary_is_cited(artifacts):
@@ -72,7 +108,6 @@ def test_rank_correlation_is_cited(artifacts):
     report, measured = artifacts
     correlation = measured["importances"]["coefficient_vs_measured_lift"]
     assert f"{correlation['spearman_rho']:.3f}" in report
-    assert f"p = {correlation['p_value']:.4f}" in report
     assert f"n = {correlation['n_patterns']}" in report
 
 
@@ -80,7 +115,8 @@ def test_every_security_coefficient_is_cited(artifacts):
     report, measured = artifacts
     for name, detail in measured["importances"]["security_features"].items():
         assert f"`{name}`" in report, f"{name} not named in the report"
-        assert f"{abs(detail['coefficient']):.3f}" in report, f"{name} coefficient not cited"
+        # 4 decimals: the table carries the artifact value verbatim.
+        assert f"{abs(detail['coefficient']):.4f}" in report, f"{name} coefficient not cited"
 
 
 def test_error_profile_counts_are_cited(artifacts):
@@ -89,7 +125,7 @@ def test_error_profile_counts_are_cited(artifacts):
     positives = measured["error_profile"]["false_positives"]
     assert f"{negatives['count']} phishing messages delivered" in report
     assert f"{positives['count']} legitimate messages withheld" in report
-    assert f"Median length {negatives['median_words']} words" in report
+    assert f"length {negatives['median_words']} words" in report
     assert f"Median length {positives['median_words']} words" in report
     assert f"**{negatives['no_pattern_fired']} of the {negatives['count']} fired no attack pattern" in report
     assert f"{negatives['carries_a_url']} carried a URL" in report

@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src import corpus, evaluation  # noqa: E402
 from src import model as model_module  # noqa: E402
-from src.features import FEATURE_NAMES, rationales  # noqa: E402
+from src.features import EXTRA_SPECS, FEATURE_NAMES, rationales  # noqa: E402
 from src.patterns import PATTERN_SPECS  # noqa: E402
 
 OUT_DIR = Path("reports/model")
@@ -40,7 +40,6 @@ STABILITY_SEEDS = (42, 7, 13, 2024, 99)
 # How many blocked legitimate messages one delivered phish is worth. Reported across a
 # range because it is the organisation's judgement, not a measurable property.
 COST_RATIOS = (1, 5, 10, 25)
-ERRORS_SHOWN = 6
 TOP_LEXICAL = 15
 
 
@@ -50,13 +49,18 @@ def fit_default():
     pipeline = model_module.build()
     pipeline.fit(train, train["label"])
     scores = pipeline.predict_proba(test)[:, 1]
-    return pipeline, train, test, scores
+    return pipeline, train, test, scores, frame
 
 
-def stability(seeds) -> dict:
-    """Repeated campaign-aware hold-out: mean and spread per metric."""
-    frame = corpus.load()
+def stability(frame, seeds) -> dict:
+    """Repeated campaign-aware hold-out: mean and spread per metric.
+
+    Weaker than k-fold in ways the report must state: the five held-out sets overlap,
+    some rows are never held out at all, and a standard deviation from five samples is
+    itself imprecise. `coverage` measures the first two so the claim can be qualified.
+    """
     runs = []
+    held_out_ids: list[set[str]] = []
     for seed in seeds:
         train, test = corpus.split(frame, seed=seed)
         pipeline = model_module.build()
@@ -65,12 +69,28 @@ def stability(seeds) -> dict:
         run = evaluation.metrics_at(test["label"], scores, 0.5)
         run["seed"] = seed
         run["test_rows"] = len(test)
+        run["test_positive_rate"] = round(float(test["label"].mean()), 4)
         runs.append(run)
+        held_out_ids.append(set(test["message_id"]))
     keys = ("accuracy", "precision_phishing", "recall_phishing", "f1_phishing")
+    union = set().union(*held_out_ids)
+    overlaps = [
+        len(a & b) / len(a)
+        for i, a in enumerate(held_out_ids)
+        for b in held_out_ids[i + 1 :]
+    ]
     return {
         "seeds": list(seeds),
         "per_seed": runs,
         "summary": {key: evaluation.summarize([run[key] for run in runs]) for key in keys},
+        "coverage": {
+            "rows_held_out_at_least_once": len(union),
+            "corpus_rows": int(len(frame)),
+            "never_held_out": int(len(frame) - len(union)),
+            "never_held_out_share": round(1 - len(union) / len(frame), 4),
+            "pairwise_overlap_min": round(min(overlaps), 4),
+            "pairwise_overlap_max": round(max(overlaps), 4),
+        },
     }
 
 
@@ -107,7 +127,9 @@ def plot_confusion(counts: dict, path: Path) -> None:
 
 
 def plot_threshold_curve(actual, scores, chosen: dict, path: Path) -> None:
-    grid = np.linspace(0.01, 0.99, 99)
+    # The chosen thresholds are added to the grid so the dashed lines sit on sampled
+    # points and the curve read off at them matches the table.
+    grid = np.unique(np.concatenate([np.linspace(0.01, 0.99, 99), list(chosen.values())]))
     precision, recall = [], []
     for threshold in grid:
         point = evaluation.metrics_at(actual, scores, threshold)
@@ -151,10 +173,11 @@ def write_errors(test, scores, threshold: float, path: Path) -> dict:
         f"Held-out split, threshold {threshold}. "
         f"{len(false_negatives)} false negatives, {len(false_positives)} false positives.",
         "",
-        "## False negatives — phishing delivered to the inbox",
+        f"## False negatives — phishing delivered to the inbox "
+        f"(all {len(false_negatives)})",
         "",
     ]
-    for _, row in false_negatives.sort_values("score").head(ERRORS_SHOWN).iterrows():
+    for _, row in false_negatives.sort_values("score").iterrows():
         lines += [
             f"- **`{row['message_id']}`** (score {row['score']:.3f})",
             f"  - subject: `{row['subject'] or '(none)'}`",
@@ -163,8 +186,8 @@ def write_errors(test, scores, threshold: float, path: Path) -> dict:
             f"  - excerpt: {' '.join(row['text'].split())[:220]}",
             "",
         ]
-    lines += ["## False positives — legitimate mail withheld", ""]
-    for _, row in false_positives.sort_values("score", ascending=False).head(ERRORS_SHOWN).iterrows():
+    lines += [f"## False positives — legitimate mail withheld (all {len(false_positives)})", ""]
+    for _, row in false_positives.sort_values("score", ascending=False).iterrows():
         lines += [
             f"- **`{row['message_id']}`** (score {row['score']:.3f})",
             f"  - subject: `{row['subject'] or '(none)'}`",
@@ -188,6 +211,31 @@ def write_errors(test, scores, threshold: float, path: Path) -> dict:
     return {"false_negatives": profile(false_negatives), "false_positives": profile(false_positives)}
 
 
+def contributions(pipeline, test) -> dict:
+    """Mean |coefficient x value| per block, which is what a coefficient does NOT show.
+
+    The security block is MaxAbsScaler-scaled to [0, 1] while TF-IDF values are
+    L2-normalised and typically under 0.1, so coefficients from the two blocks are not
+    comparable as effect sizes. These numbers are.
+    """
+    import numpy as np
+
+    features = pipeline.named_steps["features"]
+    matrix = features.transform(test)
+    coefficients = pipeline.named_steps["classifier"].coef_[0]
+    dense = np.abs(matrix.toarray() if hasattr(matrix, "toarray") else matrix)
+    per_column = dense * np.abs(coefficients)
+    lexical = per_column.shape[1] - len(FEATURE_NAMES)
+    return {
+        "security_features": {
+            name: round(float(per_column[:, lexical + index].mean()), 4)
+            for index, name in enumerate(FEATURE_NAMES)
+        },
+        "lexical_block_total": round(float(per_column[:, :lexical].sum(axis=1).mean()), 4),
+        "largest_single_lexical_term": round(float(per_column[:, :lexical].mean(axis=0).max()), 4),
+    }
+
+
 def importances(pipeline) -> dict:
     tfidf = pipeline.named_steps["features"].named_transformers_["tfidf"]
     names = list(tfidf.get_feature_names_out()) + FEATURE_NAMES
@@ -199,38 +247,60 @@ def importances(pipeline) -> dict:
     for name in FEATURE_NAMES:
         index = names.index(name)
         pattern = name.removeprefix("pattern:")
+        if pattern in PATTERN_SPECS:
+            lift, section = PATTERN_SPECS[pattern][1], PATTERN_SPECS[pattern][2]
+        else:
+            lift, section = EXTRA_SPECS[name][1], None
         security[name] = {
             "coefficient": round(float(coefficients[index]), 4),
-            "measured_lift": PATTERN_SPECS[pattern][1] if pattern in PATTERN_SPECS else None,
-            "assessment_section": PATTERN_SPECS[pattern][2] if pattern in PATTERN_SPECS else None,
+            "measured_lift": lift,
+            "assessment_section": section,
             "rationale": written[name],
         }
     # Does the model weight the attack patterns in the order M1 measured their
     # prevalence? A positive rank correlation is evidence that the learned weights are
     # tracking the assessment's findings rather than something incidental.
+    from itertools import permutations
+    from math import factorial
+
     from scipy.stats import spearmanr
 
     pattern_names = [f"pattern:{name}" for name in PATTERN_SPECS]
     lifts = [PATTERN_SPECS[name][1] for name in PATTERN_SPECS]
     weights = [security[name]["coefficient"] for name in pattern_names]
     correlation, p_value = spearmanr(lifts, weights)
+    # Exact two-sided permutation p over all n! orderings: the t-approximation
+    # spearmanr returns is about 2x optimistic at this sample size. Spearman on fixed
+    # data is a scaled dot product of the two rank vectors, so permuting one vector and
+    # comparing dot products gives the same test far faster than refitting the statistic.
+    from scipy.stats import rankdata
+
+    lift_ranks = rankdata(lifts) - np.mean(rankdata(lifts))
+    weight_ranks = rankdata(weights) - np.mean(rankdata(weights))
+    observed_dot = abs(float(np.dot(lift_ranks, weight_ranks)))
+    extreme = sum(
+        1
+        for order in permutations(weight_ranks)
+        if abs(float(np.dot(lift_ranks, order))) >= observed_dot - 1e-9
+    )
+    exact_p = extreme / factorial(len(weights))
 
     return {
         "coefficient_vs_measured_lift": {
             "spearman_rho": round(float(correlation), 4),
-            "p_value": round(float(p_value), 4),
+            "p_value_t_approximation": round(float(p_value), 4),
+            "p_value_exact_permutation": round(float(exact_p), 6),
             "n_patterns": len(pattern_names),
+            "distinct_lift_values": len(set(lifts)),
         },
         "security_features": security,
         "top_lexical_toward_phishing": [
             {"term": names[i], "coefficient": round(float(coefficients[i]), 4)}
-            for i in order[::-1][:TOP_LEXICAL]
-            if names[i] not in FEATURE_NAMES
+            for i in [j for j in order[::-1] if names[j] not in FEATURE_NAMES][:TOP_LEXICAL]
         ],
         "top_lexical_toward_legitimate": [
             {"term": names[i], "coefficient": round(float(coefficients[i]), 4)}
-            for i in order[:TOP_LEXICAL]
-            if names[i] not in FEATURE_NAMES
+            for i in [j for j in order if names[j] not in FEATURE_NAMES][:TOP_LEXICAL]
         ],
         "vocabulary_size": len(tfidf.vocabulary_),
     }
@@ -239,12 +309,19 @@ def importances(pipeline) -> dict:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     corpus.fetch()
-    pipeline, train, test, scores = fit_default()
+    pipeline, train, test, scores, frame = fit_default()
+    frame_ids = frame["message_id"]
     actual = test["label"]
 
     default = evaluation.metrics_at(actual, scores, 0.5)
     # [[Evaluation]] invariant: never report metrics on training data as the result.
+    # Row disjointness is guaranteed by construction, so the check worth making is the
+    # one DEC-008 exists for: no campaign may appear on both sides.
     assert len(set(train["message_id"]) & set(test["message_id"])) == 0
+    groups = dict(zip(frame_ids, corpus.campaign_groups(frame)))
+    assert not ({groups[m] for m in train["message_id"]} & {groups[m] for m in test["message_id"]}), (
+        "a campaign straddles the split; held-out metrics would measure memorisation"
+    )
 
     thresholds = {
         ratio: evaluation.cost_optimal_threshold(actual, scores, false_negative_cost=ratio)
@@ -265,9 +342,10 @@ def main() -> None:
         "held_out_at_default_threshold": default,
         "cost_optimal_thresholds": {f"{r}:1": t for r, t in thresholds.items()},
         "held_out_at_cost_optimal": at_cost,
-        "stability_repeated_holdout": stability(STABILITY_SEEDS),
+        "stability_repeated_holdout": stability(frame, STABILITY_SEEDS),
         "error_profile": write_errors(test, scores, 0.5, OUT_DIR / "errors.md"),
         "importances": importances(pipeline),
+        "mean_absolute_contributions": contributions(pipeline, test),
     }
     (OUT_DIR / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
