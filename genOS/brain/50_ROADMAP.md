@@ -17,8 +17,8 @@ AI-owned. See `AGENTS.md` → Ownership.
 | M1 | — | done | Dataset Acquisition & Vulnerability Assessment |
 | M2 | — | done | Feature Engineering & Model Development |
 | M3 | — | done | Evaluation & Interpretation |
-| M4 | — | active | Mitigation & Security Recommendations |
-| M5 | — | planned | Report, Presentation & Submission |
+| M4 | — | done | Mitigation & Security Recommendations |
+| M5 | — | active | Report, Presentation & Submission |
 
 ---
 
@@ -107,7 +107,13 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M4 — Mitigation & Security Recommendations
 
-- **Status:** active
+- **Status:** done <!-- closed 2026-11-20 after an independent review and its fix pass -->
+- **Completion evidence:** `reports/MITIGATION_STRATEGY.md` — 17 mitigations, each naming the
+  measured finding it answers plus framework, owner, cost, disruption and residual risk; a stated
+  organisation profile and licence tier; §7 declines seven controls on measurements and §7.1 two
+  on judgement; §8 traces every finding to a mitigation and back; §11 records citation provenance
+  (DEC-010). Eleven of the 17 work without the model, satisfying the compensating-controls
+  invariant. `tests/test_mitigation_figures.py` rebuilds every cited figure from the artifacts.
 - **Objective:** Convert assessment and model findings into practical mitigations aligned with recognized security frameworks.
 - **Deliverables:**
   - Mitigation set traced item-by-item to a specific M1 threat or M3 finding
@@ -124,7 +130,7 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M5 — Report, Presentation & Submission
 
-- **Status:** planned
+- **Status:** active
 - **Objective:** Produce the submitted PDF report and the final presentation, and submit on time under the required naming convention.
 - **Deliverables:**
   - Analytical report PDF covering methodology, results, and mitigation strategies

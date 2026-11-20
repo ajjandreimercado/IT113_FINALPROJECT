@@ -12,6 +12,7 @@ See `AGENTS.md` → Ownership.
 
 | ID | Status | Date | Title |
 |----|--------|------|-------|
+| DEC-010 | accepted | 2026-11-20 | A mitigation the corpus cannot evidence says so; citations carry provenance |
 | DEC-009 | accepted | 2026-11-20 | Threshold chosen from error cost; stability by repeated hold-out |
 | DEC-008 | accepted | 2026-11-20 | Campaign-aware split: resends of one message stay on one side |
 | DEC-007 | accepted | 2026-11-20 | Normalize corpus identity and era markers; report a leakage-free floor |
@@ -38,6 +39,28 @@ See `AGENTS.md` → Ownership.
 ---
 
 ## Decisions
+
+### DEC-010: A mitigation the corpus cannot evidence says so; citations carry provenance
+- **Status:** accepted
+- **Date:** 2026-11-20
+- **Reason:** Independent review found that M-02 (SPF/DKIM/DMARC) had been traced to two findings
+  that cannot support it. `[[DataPipeline]]` discards every header by design (DEC-005), so the
+  corpus holds **no** evidence about From-domain spoofing; Assessment §3E measures what phishing
+  bodies say and §3C's forged-thread finding measures `In-Reply-To` absence, neither of which DMARC
+  inspects. The corpus's phishing also authenticated correctly, so DMARC would have stopped none of
+  it. Deleting the mitigation would have been wrong — domain spoofing is a route this corpus is
+  blind to, not one it rules out — and keeping the false trace would have broken the
+  `[[MitigationStrategy]]` invariant against generic filler.
+- **Impact:** Two rules now hold for `reports/MITIGATION_STRATEGY.md`. (a) A control recommended
+  without corpus evidence is **labelled as such**, with the reason the corpus cannot measure it; two
+  qualify (M-02, and M-17's false-positive cost). Controls declined on judgement rather than
+  measurement move to §7.1 for the same reason. (b) Every framework citation carries **provenance**
+  (§11): verified against a primary source, or cited at family level because it could not be. ISO/IEC
+  27001:2022 Annex A sub-numbers for supplier relationships and incident management are cited at the
+  A.5 family level on that basis. The same review found NIST SP 800-61r2 superseded by r3 (April
+  2025) after it had been cited ten times, and RFC 7489 obsoleted by RFC 9989/9990/9991 (May 2026) —
+  which is why provenance is now recorded rather than assumed.
+- **Supersedes:** none
 
 ### DEC-009: Threshold chosen from error cost; stability by repeated hold-out
 - **Status:** accepted

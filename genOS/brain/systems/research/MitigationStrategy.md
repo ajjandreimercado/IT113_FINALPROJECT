@@ -4,9 +4,9 @@
 Convert assessment and model findings into practical, framework-aligned mitigations an organization could actually adopt.
 
 ## Status
-`active` — 15 mitigations written, each traced to a measured finding, with a
-rejected-controls section and a full traceability matrix. Independent code review not yet
-run, so M4 stays active.
+`stable` for M4 — 17 mitigations, reviewed and corrected. Eleven work without the
+model. Reopens in M5, which lifts §9 into the report's recommendations and §10 into its
+limitations.
 
 ## Responsibilities
 - Mitigation set traced item-by-item to a specific threat from [[VulnerabilityAssessment]] or a finding from [[Evaluation]]
@@ -35,13 +35,20 @@ run, so M4 stays active.
   ~8,000 students, one M365/Workspace tenancy, IT team of 3-4 generalists, no SOC, no security
   budget. Every practicality judgement is relative to it; changing the profile changes the
   recommendations.
-- Nine of the 15 mitigations (M-01 to M-07, M-13, M-14) work whether or not the model runs,
-  which is the invariant about weak recall being compensated by non-ML controls.
-- Verified framework citations: NIST SP 800-61r2 phases, SP 800-177r1, SP 800-63B,
-  RFC 7208/6376/7489/8617, MITRE ATT&CK T1566/T1566.001/T1566.002, NIST CSF 2.0 functions,
-  CIS Controls v8 safeguards 9.2/9.3/9.5/9.6/9.7 and 14.1/14.2/14.9, ISO/IEC 27001:2022
-  Annex A A.6.3/A.6.8/A.8.7. A.5.24's exact title was NOT verifiable from a primary source,
-  so incident-management controls are cited at the A.5 family level on purpose.
+- Eleven of the 17 mitigations (M-01 to M-07, M-13, M-14, M-16, M-17) work whether or not the
+  model runs, which is the invariant about weak recall being compensated by non-ML controls.
+- Per `[[30_DECISIONS]]` DEC-010: a control recommended without corpus evidence must be labelled
+  as such (M-02 for From-domain spoofing, M-17 for its false-positive cost), and a control
+  declined on judgement rather than measurement belongs in §7.1, not in the measurement table.
+- M-16 and M-17 exist because review found the two findings with no non-ML control: the
+  forged-thread measurement (a header property the model cannot see) and §3B, the highest-lift
+  finding in the project.
+- Citation provenance lives in `reports/MITIGATION_STRATEGY.md` §11 and is part of the
+  deliverable. Two corrections review forced, both from citing from memory: **NIST SP 800-61r2
+  was superseded by r3 in April 2025** (it had been cited ten times and structured four
+  sections), and **RFC 7489 is obsoleted by RFC 9989/9990/9991** (May 2026). Also: ATT&CK M1032
+  is NOT a T1566 mitigation — it mitigates T1078 Valid Accounts. ISO Annex A sub-numbers for
+  supplier relationships and incident management remain unverified and are cited at family level.
 
 ## Future Changes
 - M5 lifts §9 (the three highest-value controls) into the report's recommendations section and
