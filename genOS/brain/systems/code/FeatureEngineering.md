@@ -4,7 +4,8 @@
 Turn cleaned messages into features that are both predictive and *explainable as attack indicators*, so that model weights can be read back as security findings.
 
 ## Status
-`active` — 12 security features built and each one carries its measured lift.
+`stable` for M2 — 12 security features, each with a written security rationale and
+its measured lift; the block is scaled so no single column dominates a count model.
 Text normalization against corpus-identity leakage is in place (`[[30_DECISIONS]]` DEC-007).
 
 ## Responsibilities

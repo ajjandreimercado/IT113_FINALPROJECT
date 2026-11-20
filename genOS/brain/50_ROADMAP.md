@@ -15,8 +15,8 @@ AI-owned. See `AGENTS.md` → Ownership.
 | ID | Parent | Status | Title |
 |----|--------|--------|-------|
 | M1 | — | done | Dataset Acquisition & Vulnerability Assessment |
-| M2 | — | active | Feature Engineering & Model Development |
-| M3 | — | planned | Evaluation & Interpretation |
+| M2 | — | done | Feature Engineering & Model Development |
+| M3 | — | active | Evaluation & Interpretation |
 | M4 | — | planned | Mitigation & Security Recommendations |
 | M5 | — | planned | Report, Presentation & Submission |
 
@@ -57,7 +57,12 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M2 — Feature Engineering & Model Development
 
-- **Status:** active
+- **Status:** done <!-- closed 2026-11-20 after an independent review and its fix pass -->
+- **Completion evidence:** `python -m scripts.train` runs end to end on a clean checkout
+  (it fetches the corpora); logistic regression justified against a correctly-scaled naive Bayes
+  baseline and a security-features-only floor (DEC-006); all 12 features carry a written security
+  rationale and their measured lift; the split precedes every fit and is campaign-aware (DEC-008).
+  Held out: accuracy 0.9588, F1 0.8957. Write-up in `reports/MODEL_DEVELOPMENT.md`.
 - **Objective:** Build security-relevant features and train at least one classifier that detects phishing messages.
 - **Deliverables:**
   - Cleaning and normalization pipeline with a fixed-seed train/test split
@@ -76,7 +81,7 @@ M5 drafting may begin in parallel from M2 onward (the report sections for assess
 
 ## M3 — Evaluation & Interpretation
 
-- **Status:** planned
+- **Status:** active
 - **Objective:** Measure model performance with security-appropriate metrics and interpret the results as security findings, not just numbers.
 - **Deliverables:**
   - Accuracy, precision, recall, F1 plus confusion matrix on held-out data

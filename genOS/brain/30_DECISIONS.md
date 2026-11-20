@@ -12,6 +12,7 @@ See `AGENTS.md` → Ownership.
 
 | ID | Status | Date | Title |
 |----|--------|------|-------|
+| DEC-008 | accepted | 2026-11-20 | Campaign-aware split: resends of one message stay on one side |
 | DEC-007 | accepted | 2026-11-20 | Normalize corpus identity and era markers; report a leakage-free floor |
 | DEC-006 | accepted | 2026-11-20 | Logistic regression as the chosen model, naive Bayes as the baseline |
 | DEC-005 | accepted | 2026-11-20 | Nazario 2024 phishing + SpamAssassin 2003 ham, headers discarded |
@@ -37,6 +38,24 @@ See `AGENTS.md` → Ownership.
 
 ## Decisions
 
+### DEC-008: Campaign-aware split: resends of one message stay on one side
+- **Status:** accepted
+- **Date:** 2026-11-20
+- **Reason:** Independent review measured that campaign resends straddled the plain stratified
+  split. `[[DataPipeline]]` deduplicates only messages that are byte-identical after whitespace
+  normalization, but a resend differs solely in a tracking URL or reference number — exactly what
+  DEC-007's normalization replaces with a placeholder — so 39 rows became identical in the
+  modelling text, and at cosine 0.9 a third of held-out phishing had a training twin. Scoring a
+  message whose twin was trained on is memorisation reported as generalisation.
+- **Impact:** `corpus.split()` groups messages at cosine 0.9 over normalized text
+  (1,860 groups over 2,024 rows, largest 11) and draws whole groups per class until each class's
+  quota is filled. No campaign straddles the split. `StratifiedGroupKFold` was tried first and
+  rejected: its first fold produced a test set 72.5 % positive against a 19 % base rate even with
+  every group a singleton, so the split is hand-rolled. Measured cost: F1 0.900 → 0.896, and the
+  train/test gap widened to 8 F1 points because the held-out rows are now genuinely unseen.
+  The split remains the only one any downstream system may use.
+- **Supersedes:** none
+
 ### DEC-007: Normalize corpus identity and era markers; report a leakage-free floor
 - **Status:** accepted
 - **Date:** 2026-11-20
@@ -52,11 +71,16 @@ See `AGENTS.md` → Ownership.
   identity outright — a placeholder for it became the single strongest weight, because only
   phishing names this recipient at all. Measured cost: accuracy 98.27 % → 96.05 %, F1 0.954 →
   0.900; that gap was the leakage. A third variant trained on the 12 security features with no
-  vocabulary at all is reported alongside as the leakage-free floor (F1 0.663), since it has
-  nothing to leak through. What remains is topical: the benign class's mailing-list register
-  (`list`, `linux`, `wrote`) still weighs toward legitimate. That is domain shift between the
-  two sources, cannot be normalized away, and is disclosed in `reports/MODEL_DEVELOPMENT.md` §3
-  rather than hidden.
+  vocabulary at all is reported alongside as the leakage-free floor (F1 0.620), since it has
+  nothing to leak through.
+- **Amended after review (2026-11-20):** this decision originally claimed the residual
+  mailing-list signal could not be removed by normalization. That was wrong about its strongest
+  part: the ILUG/Mailman footer block and the `[ILUG]` subject tag are machine-generated
+  boilerplate, and stripping trailing footers and subject tags cut `ilug` from 471 legitimate
+  messages to 27, `irish` from 485 to 68 and `mailman` from 1,093 to 11. What genuinely remains
+  is conversational register (`it`, `that`, `wrote`) — the benign class is human discussion and
+  the phishing class is machine-generated solicitation — plus Spanish tokens and MIME residue.
+  Final measured cost of all normalization: accuracy 98.27 % → 95.88 %, F1 0.954 → 0.896.
 - **Supersedes:** none
 
 ### DEC-006: Logistic regression as the chosen model, naive Bayes as the baseline
@@ -69,8 +93,12 @@ See `AGENTS.md` → Ownership.
   false positive is blocked legitimate mail). `class_weight="balanced"` handles the 19 % positive
   rate inside the loss instead of by resampling, which would duplicate rows across the split.
 - **Impact:** Multinomial naive Bayes is trained on identical features and reported as the
-  baseline: it recovers only 25.97 % of phishing at threshold 0.5, so its perfect precision means
-  it flags almost nothing. A linear SVM was considered and rejected for having no calibrated
+  baseline: it recovers 51.76 % of phishing at threshold 0.5 against 85.88 % for logistic
+  regression, so its perfect precision still means half of all phishing is delivered.
+  **Amended after review:** the first published figure was 25.97 %, which was a wiring artifact —
+  the security feature block was unscaled, and `len:log_words` (0–9.6) swamped 50,000 TF-IDF
+  columns bounded by 1 in a count model. `MaxAbsScaler` now scales that block for both
+  classifiers. The choice stands; the margin is half what was first reported. A linear SVM was considered and rejected for having no calibrated
   probabilities. Deep learning stays excluded by DEC-001/DEC-002 (TASK-005 remains iceboxed).
   Held-out figures for all three variants live in `reports/model/metrics.json`, regenerated by
   `python -m scripts.train`.
