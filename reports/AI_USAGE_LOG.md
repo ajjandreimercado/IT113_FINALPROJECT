@@ -75,13 +75,69 @@ patterns A and B cannot span a wrapped line, so those two counts are slight unde
 limitation 7); and `fetch()` records SHA-256 digests without verifying them against the values in
 `data/PROVENANCE.md`.
 
+---
+
+## Entry 3 — 2026-11-20 · Milestone M2, features and model
+
+**Scope:** the campaign-aware split, 12 security features, the classifier and its baselines.
+
+| LLM output | Verification performed | Outcome |
+|---|---|---|
+| Proposed `link:text_host_mismatch` and `link:recipient_in_url` as structural features | Both measured in each class before adoption (lift 3.11 and 4.77 as first measured) | **Accepted**; the first was later re-measured at **0.88** once review exposed that it was counting parser artifacts, and is now published as weak |
+| Proposed URL count and distinct link hosts as further features | Measured: median 2 against 2, and 1 against 2 | **Rejected before implementation** — no class signal |
+| First trained model, reported at 98.27 % accuracy | Coefficients inspected, as the project's own invariant requires | **Rejected as leakage.** Top weights were the recipient's name and domain, `https` against `http`, the literal `2024`, and 2003 mailing-list hostnames |
+| Claim that the residual mailing-list signal "cannot be removed by normalization" | Independent review tested it | **False.** A fixed footer block and an `[ILUG]` subject tag were removable; stripping them cut one list token from 471 legitimate messages to 27 |
+| Naive-Bayes baseline reported at recall 0.26 | Independent review re-ran it with the feature block scaled | **Wrong by wiring, not by algorithm** — an unscaled feature spanning 0–9.6 swamped 50,000 TF-IDF columns. Corrected to 0.5176; the conclusion held, the margin halved |
+
+## Entry 4 — 2026-11-20 · Milestone M3, evaluation
+
+**Scope:** metrics, stability, threshold selection, error analysis, importance mapping.
+
+| LLM output | Verification performed | Outcome |
+|---|---|---|
+| Recommended operating threshold published as "0.42" | Independent review recomputed the metrics at exactly 0.42 | **Wrong.** The true optimum, 0.415120, was the score of a held-out phishing message; at 0.42 that message is delivered and recall is 0.9529, not the 0.9647 printed beside the recommendation. Thresholds are now midpoints between achievable scores |
+| Claim that moving the threshold was "better on both error types" | Checked against the table beside it | **False** — it blocks one more legitimate message. Corrected before review, by re-reading the numbers |
+| Break-even ratio for the looser threshold given as 10:1 | Arithmetic rechecked | **5:1.** An organisation pricing a delivered phish at six withheld messages was being told the wrong thing |
+| Error taxonomy presented as covering 12 false negatives | Review counted the listing | **Covered only 6** — the script printed the six worst. Two whole failure modes were missing, including homoglyph obfuscation. Both verified by re-firing the regexes before publication |
+| Spearman 0.912 offered as independent confirmation that the model tracks the assessment | Review examined the inference | **Overstated.** Both quantities come from the same corpus through the same expressions; reframed as a consistency check, and the p-value replaced with an exact permutation test (0.0014 rather than 0.0006) |
+| Six "mean contribution" values in a draft table | Figure-audit test rebuilt them from the artifact | **Fabricated** — written from plausibility rather than read from the JSON. Corrected, and the audit extended so the class of error cannot recur. Disclosed in the report because the mechanism catching it is part of the method |
+
+## Entry 5 — 2026-11-20 · Milestone M4, mitigations
+
+**Scope:** 17 mitigations, their framework citations and their practicality assessments.
+
+| LLM output | Verification performed | Outcome |
+|---|---|---|
+| DMARC recommended, traced to two measured findings | Review checked whether the measurements could support it | **They cannot.** The pipeline discards every header, so the corpus holds no evidence about sender spoofing at all, and the phishing it contains authenticated correctly. The mitigation now states this and is recommended on standards grounds; two new mitigations answer the findings it had borrowed |
+| NIST SP 800-61r2 cited ten times, structuring four sections | Checked against the publisher | **Superseded in April 2025** by Revision 3 |
+| RFC 7489 cited for DMARC | Checked against the RFC Editor | **Obsoleted in May 2026** by RFC 9989, 9990 and 9991 |
+| "MITRE ATT&CK mitigation for T1566" cited for an MFA control | Technique page fetched and read | **Misattributed** — M1032 is not in T1566's mitigation list; it mitigates T1078 |
+| Commercial threat-intelligence feeds rejected "because the corpus's lures are generic" | Review examined the reasoning | **Backwards, and not a measurement.** Shared-indicator feeds work best against generic campaigns. Moved to a section for judgements, separate from the measurement table |
+| Several practicality claims labelled "no licence cost" | Vendor documentation fetched and quoted | **Two were wrong**: time-of-click link rewriting needs a paid add-on, and self-service quarantine release is admin-only by default for exactly the quarantines being recommended |
+
+Because three of these six were citations written from memory, the mitigation document now
+carries a **citation-provenance section** recording which standards were verified against a
+primary source and which are cited at family level because they could not be.
+
+## Entry 6 — 2026-11-20 · Milestone M5, report and presentation
+
+**Scope:** this report, the ethics statement, the submission PDF and the defence deck.
+
+The report was assembled from the four milestone artifacts. No new measurement was performed
+for it, and no figure was re-derived by hand: an automated audit rebuilds every number the
+report cites from the stored JSON artifacts, so the document cannot drift from the data it
+describes. One figure failed that audit on the first run — an attack-pattern lift written as
+11.4 where the artifact says 11.35 — and was corrected.
+
 ### Division of responsibility
 
 - **Human:** chose the threat domain (`DEC-001`), approved the dataset and its stated risk (`DEC-005`),
   approved the milestone plan before implementation.
-- **LLM (agent 1):** wrote the loader, tests, analysis scripts and the assessment; ran every measurement.
-- **LLM (agent 2):** reviewed the result in a fresh context and re-ran independent measurements against
-  the raw corpus to size each finding.
+- **LLM (agent 1):** wrote the pipeline, features, model, analysis scripts, tests and every written
+  artifact across M1-M5; ran every measurement.
+- **LLM (agent 2):** reviewed each of M1-M4 in a fresh context, with access only to the committed
+  changes and the written requirements, and re-ran independent measurements to size each finding.
+  **It found a defect graded critical in all four.**
 - **Verification:** every number in `reports/` is produced by a committed script
   (`python -m scripts.explore`, `python -m scripts.probe`) and reproducible from `data/PROVENANCE.md`.
   `tests/test_report_figures.py` rebuilds each figure cited in the assessment from those artifacts and
