@@ -1,0 +1,5 @@
+# Binary deliverables and figures must never be line-ending converted.
+*.pdf binary
+*.png binary
+*.pptx binary
+*.docx binary
