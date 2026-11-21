@@ -47,6 +47,20 @@ def score(fitted, frame) -> dict:
     }
 
 
+def campaign_group_counts(frame) -> dict:
+    """How the campaign-aware split groups the corpus ([[30_DECISIONS]] DEC-008)."""
+    from collections import Counter
+
+    sizes = Counter(Counter(corpus.campaign_groups(frame)).values())
+    return {
+        "threshold": corpus.DUPLICATE_THRESHOLD,
+        "rows": int(len(frame)),
+        "groups": int(sum(sizes.values())),
+        "singletons": int(sizes[1]),
+        "largest": int(max(sizes)),
+    }
+
+
 def main() -> None:
     # Downloads only what is missing, so the documented single command really does
     # work on a clean checkout (data/raw/ is gitignored).
@@ -79,6 +93,10 @@ def main() -> None:
         "test_size": corpus.TEST_SIZE,
         "rows": {"train": len(train), "test": len(test)},
         "positives": {"train": int(train["label"].sum()), "test": int(test["label"].sum())},
+        # Emitted so the written reports cite a measured number: review found the group
+        # counts had been quoted from a run predating a change to normalize(), with no
+        # artifact to check them against.
+        "campaign_groups": campaign_group_counts(frame),
         "security_features": rationales(),
         "results": results,
     }

@@ -27,10 +27,11 @@ reduced to subject and body text; all other headers were discarded deliberately,
 two classes come from different years and header fields would let a classifier identify the
 *source* instead of the *attack*.
 
-Seven attack patterns were measured in both classes and reported with their **lift** — the
-ratio of phishing prevalence to legitimate prevalence. Four candidate indicators were
-**rejected on measurement**, including the common assumption that phishing carries more links
-than legitimate mail, which is **inverted** in this corpus.
+Seven attack patterns were identified and evidenced; the six expressible as a text pattern were
+measured in both classes and reported with their **lift** — the ratio of phishing prevalence to
+legitimate prevalence — while the seventh, malicious attachments, was measured on raw mail.
+Five candidate indicators were **rejected on measurement**, including the common assumption that
+phishing carries more links than legitimate mail, which is **inverted** in this corpus.
 
 A logistic-regression classifier over TF-IDF text features plus twelve security-motivated
 features reaches **F1 0.8957** on a held-out, campaign-aware split (accuracy 0.9588,
@@ -49,6 +50,24 @@ Seventeen mitigations are traced item-by-item to specific measured findings and 
 named controls in NIST, ISO/IEC, CIS and MITRE publications. Eleven of the seventeen work
 whether or not the model runs — a deliberate response to the measurement that recall is both
 the unstable metric and the security-critical one.
+
+---
+
+## Contents
+
+1. Introduction and objectives
+2. Methodology overview
+3. Dataset and provenance
+4. Vulnerability assessment
+5. Feature engineering and model development
+6. Evaluation and interpretation
+7. Mitigation and security recommendations
+8. Limitations
+9. AI usage and ethics statement
+10. Conclusion
+
+Appendix A — Reproducibility · Appendix B — Companion artifacts ·
+Appendix C — References · Appendix D — The full mitigation set
 
 ---
 
@@ -272,7 +291,7 @@ Reporting only the patterns that worked would overstate the model's prospects.
 |---|---|---|---|---|
 | Brand name present | 26.49 % | 14.46 % | 1.83 | Weak. The benign class is technical mailing lists that discuss the same brands constantly. Measures brand *mention*, not impersonation. |
 | Delivery or package pretext | 11.17 % | 9.64 % | 1.16 | Useless alone. |
-| Phone number or callback cue | 5.45 % | 4.70 % | 1.16 | Useless alone; 70 of 77 legitimate hits are signature-block phone numbers. |
+| Phone number or callback cue | 5.45 % | 4.70 % | 1.16 | Useless alone; 70 of its 77 legitimate hits match only the bare-number branch, with no callback language at all. |
 | Displayed host differs from link host | — | — | 0.88 | **Inverted.** Legitimate newsletters route brand-named anchors through click-trackers, which is structurally the same thing. |
 | Contains any URL | 86.75 % | 96.95 % | 0.89 | **Inverted.** Legitimate mail here is *more* likely to carry a link. |
 
@@ -333,8 +352,8 @@ It is also **campaign-aware**, which independent review showed was necessary. De
 removes only messages that are byte-identical after whitespace normalisation, but phishing
 campaigns resend the same message with a fresh tracking URL or reference number — and once the
 modelling text is normalised, those resends become identical. Messages are therefore grouped
-at cosine similarity 0.9 over the normalised text, giving **1,860 groups over 2,024 rows**
-(1,748 singletons, largest group 11), and whole groups are drawn per class: **no campaign
+at cosine similarity 0.9 over the normalised text, giving **1,856 groups over 2,024 rows**
+(1,740 singletons, largest group 11), and whole groups are drawn per class: **no campaign
 appears on both sides of the split.** Before this change, a third of held-out phishing had a
 near-twin in the training set.
 
@@ -491,11 +510,14 @@ score of a held-out phishing message, so a recommendation published as "0.42" wo
 delivered that message and the metrics printed beside it would have belonged to an operating
 point nobody would have set.
 
-**Recommended operating point: 0.40**, quarantining rather than deleting.
+**Recommended operating point: 0.40.** Quarantine rather than delete at any setting, and
+certainly at 0.28, where sixteen legitimate messages are withheld.
 
 ### 6.5 Error analysis
 
-**The 12 false negatives fall into six measured modes.** Four were portal and file-share
+**The 12 false negatives fall into six measured modes.** (The counts below sum to 14
+because one pair of messages — the same campaign, carrying Cyrillic homoglyphs — is counted
+under two modes.) Four were portal and file-share
 invitations that the highest-lift pattern does not match, because its phrasing covers "view the
 document" but not "view the attached document", "Invitation to join" or "has invited you" —
 all four score 0.46–0.49 and are caught at the recommended threshold. Two carried **119
@@ -516,7 +538,7 @@ The operational conclusion is direct: **never alert on urgency alone.**
 
 ### 6.6 Feature importances mapped to the attack patterns
 
-| Feature | Coefficient | Mean contribution | Measured lift |
+| Feature (7 of the 12) | Coefficient | Mean contribution | Measured lift |
 |---|---|---|---|
 | File-share lure | +2.2855 | 0.0553 | 138.4 |
 | Credential harvesting | +2.2171 | 0.0537 | 76.6 |
@@ -583,7 +605,9 @@ Mail authentication — SPF, DKIM and DMARC at enforcement — is recommended in
 standards grounds. It is also the one recommendation this corpus **cannot** evidence, and the
 mitigation document says so explicitly rather than attaching it to an unrelated finding: the
 processing pipeline discards every header, so the corpus holds no evidence about From-domain
-spoofing, and the phishing it does contain authenticated correctly.
+spoofing. The phishing it does contain was delivered through real providers — observed
+`Message-ID` domains include `docusign.net`, `mx.google.com` and `smtp.sendgrid.net` — so
+sender authentication would not have stopped it.
 
 ### 7.3 Controls this study rejects
 
@@ -610,8 +634,10 @@ and are separated out for that reason.
 3. **English only.** Two of twelve false negatives were Japanese and Chinese phishing that no
    feature in the model addresses.
 4. **Single-recipient corpus.** The phishing is one inbox: opportunistic campaigns, not targeted
-   spear-phishing. The strongest structural feature is partly a property of that collection
-   method — 101 of its 102 firings contain the recipient's own identity inside the matched URL.
+   spear-phishing. The recipient-address-in-link feature is partly a property of that
+   collection method: it fires on 102 of 385 phishing messages, and 101 of those 102 contain
+   the recipient's own identity inside the matched URL. Its 91 firings in legitimate mail are
+   list-unsubscribe links, so it is not purely a source marker.
 5. **No adversarial evaluation.** Every message was written against the defences of its day,
    not against this model. The features are published, and most are trivially evadable: padding
    a lure to 400 words already defeats it, homoglyph substitution is already in use, and the
@@ -625,6 +651,8 @@ and are separated out for that reason.
 ---
 
 ## 9. AI usage and ethics statement
+
+*Addressing the academic and ethical compliance requirement.*
 
 ### 9.1 Disclosure
 
@@ -657,8 +685,9 @@ kind:
    from plausibility rather than read from the artifact.** That incident is disclosed because it
    is exactly the failure mode the mechanism exists to catch.
 2. **Every attack pattern the AI proposed was measured in both classes before being accepted.**
-   Of eight candidates, four were accepted as strong indicators and four were demoted to the
-   rejected list. One stated AI expectation — that phishing carries more URLs than legitimate
+   Of the nine candidate text patterns measured, four scored a lift above 35 and were treated
+   as strong indicators; three with a lift near 1 were demoted to the rejected list, as was a
+   later structural candidate once its defects were corrected. One stated AI expectation — that phishing carries more URLs than legitimate
    mail — was measured and found **false for this corpus**, and is reported as an inverted
    indicator rather than quietly dropped.
 3. **Independent review of every milestone**, which found a critical defect in all four of
@@ -700,10 +729,10 @@ Section 7 are not optional.
 
 ## 10. Conclusion
 
-A classical, interpretable classifier detects phishing in this corpus at F1 0.896, recovering
-96.5 % of phishing at the recommended threshold while withholding 1.8 % of legitimate mail. Its
-weights rank the attack patterns in nearly the order an independent prevalence analysis measured
-them, which makes the model's output usable as security evidence rather than only as a verdict.
+A classical, interpretable classifier detects phishing in this corpus at F1 0.8957 at the default
+threshold. At the recommended operating point of 0.40 it recovers 96.5 % of phishing — F1 0.9480 —
+while withholding 1.8 % of legitimate mail. Its
+weights rank the attack patterns in nearly the order the prevalence analysis measured them, which makes the model's output usable as security evidence rather than only as a verdict.
 
 The more durable results are the negative ones. The first model scored 98.27 % by identifying
 the corpus rather than the attack. Two parsing defects destroyed the artifact under study before
@@ -726,7 +755,7 @@ defenders *which* indicators fired as in telling them *whether* to block.
 
 ## Appendix A — Reproducibility
 
-The entire study reproduces from a clean checkout with four commands. Random seeds are fixed
+The entire study reproduces from a clean checkout with six commands. Random seeds are fixed
 (seed 42) and recorded; two runs on the same input produce the same split and the same model.
 
 | Command | Produces |
@@ -736,12 +765,13 @@ The entire study reproduces from a clean checkout with four commands. Random see
 | `python -m scripts.probe` | Attack-pattern prevalence and lift, in both classes |
 | `python -m scripts.train` | Trains all three model variants, writes metrics |
 | `python -m scripts.evaluate` | Confusion matrix, stability, thresholds, error analysis |
+| `python -m scripts.build_report` | Renders this report to the submission PDF |
 
 `python -m pytest tests/ -q` runs the test suite, which includes the figure audits that rebuild
 each number cited in this report from the stored artifacts.
 
 **Environment:** Python 3.10.8; scikit-learn 1.6.1, pandas 2.2.3, NumPy 2.1.3, matplotlib
-3.10.8, pytest 8.3.5, pinned exactly in `requirements.txt`.
+3.10.8, pytest 8.3.5, ReportLab 4.5.1 and Pillow 12.2.0, pinned exactly in `requirements.txt`.
 
 **Dataset provenance:** `data/PROVENANCE.md` records source URLs, licences, retrieval date,
 SHA-256 digests and the frozen row counts, which the test suite asserts.
@@ -777,3 +807,38 @@ family level — is recorded in that document.
 
 **Datasets.** Jose Nazario, *Phishing Corpus*, `https://monkey.org/~jose/phishing/`, CC-BY-4.0.
 Apache SpamAssassin Public Corpus, `https://spamassassin.apache.org/old/publiccorpus/`.
+
+## Appendix D — The full mitigation set
+
+All seventeen, each with the measured finding it answers and its framework citation. The full
+entries — owner, cost, disruption and residual risk per mitigation, plus the nine rejected
+controls and the citation-provenance record — are in `reports/MITIGATION_STRATEGY.md`.
+
+| ID | Mitigation | Answers | Framework |
+|---|---|---|---|
+| M-01 | Phishing-resistant MFA (FIDO2/WebAuthn) on mail and SSO | Credential harvesting, lift 76.6 | NIST SP 800-63B-4 §3.2.5; CSF PR.AA; ATT&CK M1032 → T1078 |
+| M-02 | Publish SPF and DKIM; stage DMARC to enforcement | **Not evidenced by this corpus** — headers discarded | NIST SP 800-177r1; RFC 7208, 6376, 9989; CIS 9.5 |
+| M-03 | Quarantine HTML, SVG and double-extension attachments | Attachments: 13.68 % vs 0.67 %; 25 of 28 are `.html` | CIS 9.6, 9.7; ISO/IEC 27001:2022 A.8.7; ATT&CK T1566.001 |
+| M-04 | Internal-impersonation banner driven by role titles | Authority impersonation, lift 11.35; the “IT Manager” miss | CSF DE.CM; CIS Control 9 |
+| M-05 | Out-of-band verification for payment and bank-detail changes | Invoice and payment fraud, lift 39.7 | CSF GOVERN; ISO/IEC 27001:2022 A.5 |
+| M-06 | Awareness training built on the measured patterns | §4.3 and §4.4 collectively; prose-style fraud | CIS 14.1, 14.2, 14.3, 14.9; ISO A.6.3; CSF PR.AT |
+| M-07 | One-click report-phish button with a named triage owner | Recall 0.8917 ± 0.0466 — the model will miss some | NIST SP 800-61r3; CIS 14.6; ISO A.6.8; CSF RS.MA |
+| M-08 | Run the classifier at threshold 0.40, quarantining | 12 delivered at 0.50 against 3 at 0.40 | CSF DE.CM; NIST SP 800-61r3 |
+| M-09 | Never alert on urgency alone | All five false positives fired urgency | CSF DE.AE |
+| M-10 | Configure a release path; show which indicators fired | Withheld mail is renewal and membership reminders | CSF RS.MA; NIST SP 800-61r3 |
+| M-11 | Retrain on the organisation's own benign mail | The 2003 benign class; the 98.27 % leaking model | CSF ID.IM |
+| M-12 | Monitor recall drift; treat a stable score as suspicious | Recall 0.8462–0.9481 across splits | NIST SP 800-61r3; CSF ID.IM, DE.CM |
+| M-13 | Credential-compromise playbook, triggered by a report | Credential harvesting; AiTM token theft after MFA | NIST SP 800-61r3; CSF RS.AN, RC.RP; ISO A.5 |
+| M-14 | DNS filtering now; link rewriting as a costed decision | Lookalike and opaque hosts, lift 2.0 | CIS 9.2, 9.3; CSF PR.IR, DE.CM; ATT&CK T1566.002 |
+| M-15 | Quarterly lexicon review against reported misses | Four portal invitations and three one-word misses | NIST SP 800-61r3; CSF ID.IM |
+| M-16 | Flag external reply-prefixed mail with no thread headers | 34 of 35 phishing lack `In-Reply-To`, against 149 of 980 | CSF DE.AE; CIS Control 9 |
+| M-17 | Tag share notifications whose sender is not the provider | File-share lure, lift 138.4 — the highest measured | CSF DE.AE; CIS Control 9; ATT&CK T1566.002 |
+
+**Eleven of the seventeen — M-01 to M-07, M-13, M-14, M-16 and M-17 — work whether or not the
+model runs.** That is the deliberate response to §6.3: a detector whose recall ranges from 0.85
+to 0.95 must be compensated by controls that do not depend on it.
+
+**Nine further controls are rejected**, seven on measurements from this corpus — including any
+rule treating “contains a link” as suspicious (§4.5), brand-keyword blocking at lift 1.83, and
+deceptive-link detection as a standalone rule at lift 0.88 — and two on judgement rather than
+measurement, which are marked as such rather than dressed up as findings.

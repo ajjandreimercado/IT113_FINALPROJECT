@@ -67,6 +67,17 @@ def test_attachment_and_thread_figures_match(artifacts):
     assert f"{threads['without_thread_headers']} of those {threads['reply_prefix']}" in report
 
 
+def test_campaign_group_counts_match(artifacts):
+    """Review found these quoted from a run predating a change to normalize().
+
+    They had no artifact to check against, so nothing caught the drift. Now they do.
+    """
+    report, _, _, metrics, _ = artifacts
+    groups = metrics["campaign_groups"]
+    assert f"**{groups['groups']:,} groups over {groups['rows']:,} rows**" in report
+    assert f"({groups['singletons']:,} singletons, largest group {groups['largest']})" in report
+
+
 def test_model_comparison_matches(artifacts):
     report, _, _, metrics, _ = artifacts
     for name, result in metrics["results"].items():

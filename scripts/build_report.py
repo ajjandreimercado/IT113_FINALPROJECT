@@ -14,6 +14,7 @@ report ever needs more, the report is the thing to simplify.
 
 from __future__ import annotations
 
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -142,6 +143,9 @@ def build_table(rows: list[list[str]], sheet) -> Table:
     return table
 
 
+FIGURE_NUMBER = itertools.count(1)
+
+
 def figure(path: Path, caption: str, sheet) -> list:
     from PIL import Image as PilImage
 
@@ -151,7 +155,7 @@ def figure(path: Path, caption: str, sheet) -> list:
     return [
         Spacer(1, 6),
         Image(str(path), width=scaled, height=scaled * height / width, hAlign="CENTER"),
-        Paragraph(f"<b>Figure.</b> {inline(caption)}", sheet["Caption"]),
+        Paragraph(f"<b>Figure {next(FIGURE_NUMBER)}.</b> {inline(caption)}", sheet["Caption"]),
     ]
 
 
@@ -284,8 +288,15 @@ def main() -> None:
         author="Mercado, Gonzaga",
         subject="IT113 Information Assurance and Security 2 — Final Term Project",
     )
+    story = render(SOURCE.read_text(encoding="utf-8"), sheet)
+    # Counted before building: document.build() consumes the list.
+    tables = sum(1 for item in story if isinstance(item, Table))
+    images = sum(1 for item in story if isinstance(item, Image))
+    headings = sum(
+        1 for item in story if isinstance(item, Paragraph) and item.style.name.startswith("Heading")
+    )
     document.build(
-        render(SOURCE.read_text(encoding="utf-8"), sheet),
+        story,
         onFirstPage=decorate,
         onLaterPages=decorate,
     )
@@ -295,7 +306,13 @@ def main() -> None:
     size_kb = OUT.stat().st_size / 1024
     assert pages >= 10, f"report rendered only {pages} pages; the source is longer than that"
     assert size_kb > 150, f"report is only {size_kb:.0f} KB; the figures are probably missing"
-    print(f"wrote {OUT.relative_to(ROOT)}  ({pages} pages, {size_kb:.0f} KB)")
+    assert images == 4, f"expected 4 figures, rendered {images}"
+    assert tables >= 14, f"expected at least 14 tables, rendered {tables}"
+    assert headings >= 30, f"expected at least 30 headings, rendered {headings}"
+    print(
+        f"wrote {OUT.relative_to(ROOT)}  ({pages} pages, {size_kb:.0f} KB, "
+        f"{images} figures, {tables} tables)"
+    )
 
 
 if __name__ == "__main__":

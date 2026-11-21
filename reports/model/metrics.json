@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-11-20",
+  "generated_on": "2026-11-22",
   "chosen_model": "logistic_regression",
   "algorithm_baseline": "naive_bayes",
   "leakage_free_floor": "security_features_only",
@@ -13,6 +13,13 @@
     "train": 300,
     "test": 85
   },
+  "campaign_groups": {
+    "threshold": 0.9,
+    "rows": 2024,
+    "groups": 1856,
+    "singletons": 1740,
+    "largest": 11
+  },
   "security_features": {
     "pattern:credential_harvesting": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73A, lift 76.63.",
     "pattern:urgency_deadline_pressure": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73D, lift 6.39.",
@@ -23,7 +30,7 @@
     "pattern:invoice_payment_fraud": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73C, lift 39.73.",
     "pattern:callback_lure_phone_number": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a74, lift 1.16.",
     "pattern:lookalike_or_opaque_link": "Attack pattern measured in VULNERABILITY_ASSESSMENT \u00a73G, lift 2.0.",
-    "link:text_host_mismatch": "Anchor text shows one host while the href points at another - the deceptive-link pattern. Computed in src/corpus.py while text and target are still paired. Lift 3.11.",
+    "link:text_host_mismatch": "Anchor text shows one host while the href points at another - the deceptive-link pattern. Computed in src/corpus.py while text and target are still paired. Measured WEAK in this corpus (lift 0.88, slightly inverted): legitimate 2003 newsletters route brand-named anchors through their own click-trackers, which is structurally the same thing. Kept because it is a named deliverable and may still contribute in combination, not because it discriminates alone. Lift 0.88.",
     "link:recipient_in_url": "The victim's own address is embedded in a link's query string, so the phishing page can personalise its fake login form. Lift 4.77.",
     "len:log_words": "A phishing message carries no thread history, signature block or quoted reply because it only has to move the reader to one action. Median 84 words against 188 for legitimate mail."
   },
