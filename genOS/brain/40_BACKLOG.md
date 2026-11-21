@@ -29,6 +29,9 @@ Durable ad-hoc queue for non-milestone work (bugs, ideas). AI-owned. See `AGENTS
 
 ## Done
 
+- [TASK-006] CLI demo for the defence — `python -m scripts.demo`, ~20s cold start. Scores
+  real held-out messages including two deliberate misses, and explains a pasted message by naming
+  the indicators that fired (which is mitigation M-10 in miniature)
 - [TASK-003] Decide Python environment and pin dependencies — `requirements.txt`, five exact pins
 - [TASK-001] Record group member surnames (Mercado, Gonzaga) in `[[00_PROJECT]]` Constraints
 - [TASK-002] Initialize git in the repository root and make a first commit
@@ -36,7 +39,6 @@ Durable ad-hoc queue for non-milestone work (bugs, ideas). AI-owned. See `AGENTS
 ## Icebox
 
 - [TASK-005] Transformer/BERT baseline for comparison — only if classical models underperform and time remains after M4 (ref: DEC-001)
-- [TASK-006] Streamlit or CLI demo for the presentation — presentation-polish only, not rubric-scored
 
 ## Rejected
 

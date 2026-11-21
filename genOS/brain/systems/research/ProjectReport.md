@@ -27,6 +27,7 @@ committed. **M5 cannot be closed by an agent:** its completion criterion is subm
 - Defence deck (15 slides, with speaker notes): https://claude.ai/artifact/HvDX169nTdVMjPxcPSU4VH
 - `reports/AI_USAGE_LOG.md` — the per-milestone AI disclosure, rubric E
 - `tests/test_final_report.py` — rebuilds every figure the report cites from the artifacts
+- `scripts/demo.py` — the live defence demo; `python -m scripts.demo`, ~20s cold start
 
 ## Invariants
 - Every claim traces to a committed run or a cited source. Nothing is written ahead of the evidence for it.
@@ -44,6 +45,12 @@ committed. **M5 cannot be closed by an agent:** its completion criterion is subm
 - Surnames confirmed 2026-11-20: Mercado, Gonzaga.
 
 ## Future Changes
+- **Demo risk, measured 2026-11-22:** pasting a freshly-typed modern message into the demo can
+  score it as phishing — a 20-word benign note scored 0.822, because brevity is the model's
+  strongest feature and the benign class is long 2003 mailing-list threads. `scripts/demo.py`
+  now prints the indicators that fired and a note when the text is under 60 words, so the
+  behaviour reads as limitation 1 rather than as a bug. Rehearse that moment rather than
+  avoiding it.
 - **Human actions only:** confirm the submission channel (TASK-004), submit the PDF before
   2026-12-15 12:00nn, and rehearse the deck against the rubric rather than reading it.
 - The deck is a private Artifact. It must be exported (PPTX or PDF) or shared before the

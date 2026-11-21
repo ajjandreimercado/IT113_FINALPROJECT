@@ -139,3 +139,32 @@ def test_inline_leaves_plain_text_alone():
     from scripts.build_report import inline
 
     assert inline("ordinary sentence") == "ordinary sentence"
+
+
+# --- defence demo -----------------------------------------------------------
+
+
+def test_demo_verdict_labelling_is_right():
+    """This label is read aloud on a projector; a wrong one misreports the model."""
+    from scripts.demo import row
+
+    assert "BLOCK" in row("phishing", 0.90, 0.4039, "s", 1) and "ok" in row("phishing", 0.90, 0.4039, "s", 1)
+    assert "MISS" in row("phishing", 0.10, 0.4039, "s", 1)
+    assert "ok" in row("legitimate", 0.10, 0.4039, "s", 0)
+    assert "MISS" in row("legitimate", 0.90, 0.4039, "s", 0)
+    # A pasted message has no ground truth, so no correctness mark may be claimed.
+    marked = row("pasted", 0.90, 0.4039, "s", None)
+    assert "ok" not in marked and "MISS" not in marked
+
+
+def test_demo_reads_the_threshold_from_the_report_artifact():
+    """Hard-coding it would let the demo drift from the recommendation it demonstrates."""
+    import json
+
+    from scripts.demo import recommended_threshold
+
+    artifact = ROOT / "reports" / "model" / "evaluation.json"
+    if not artifact.exists():
+        pytest.skip("run `python -m scripts.evaluate` first")
+    measured = json.loads(artifact.read_text(encoding="utf-8"))
+    assert recommended_threshold() == measured["cost_optimal_thresholds"]["1:1"]
