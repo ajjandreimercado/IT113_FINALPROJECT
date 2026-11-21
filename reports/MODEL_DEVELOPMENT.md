@@ -33,7 +33,7 @@ It is also **campaign-aware**, which review showed was necessary. M1 deduplicate
 messages that are byte-identical after whitespace normalization; phishing campaigns resend
 the same message with a fresh tracking URL or reference number, and once the modelling text
 is normalized those resends become identical. Grouping messages at cosine ≥ 0.9 over the
-normalized text yields **1,860 groups over 2,024 rows** (1,748 singletons, largest group 11)
+normalized text yields **1,856 groups over 2,024 rows** (1,740 singletons, largest group 11)
 and the split draws whole groups: **zero campaigns straddle it**. Both the vectorizer and
 the feature block live inside the pipeline, so they are fit on training rows only, and
 `scripts/train.py` asserts the two sides share no `message_id`.

@@ -129,6 +129,10 @@ report cites from the stored JSON artifacts, so the document cannot drift from t
 describes. One figure failed that audit on the first run — an attack-pattern lift written as
 11.4 where the artifact says 11.35 — and was corrected.
 
+---
+
+## Project-wide: responsibility and ethics
+
 ### Division of responsibility
 
 - **Human:** chose the threat domain (`DEC-001`), approved the dataset and its stated risk (`DEC-005`),
