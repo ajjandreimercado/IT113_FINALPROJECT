@@ -22,3 +22,6 @@ data/processed/
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Colab bundle is a build artifact; rebuild with scripts/build_colab_bundle.py
+colab_bundle.zip
