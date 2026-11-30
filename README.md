@@ -64,7 +64,7 @@ python -m scripts.train         # train all three model variants
 python -m scripts.evaluate      # metrics, thresholds, error analysis
 python -m scripts.build_report  # render the submission PDF
 
-python -m pytest tests/ -q      # 92 tests
+python -m pytest tests/ -q      # the whole suite, figure audits included
 python -m scripts.demo          # score real held-out messages
 ```
 
