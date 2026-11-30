@@ -28,6 +28,9 @@ committed. **M5 cannot be closed by an agent:** its completion criterion is subm
 - `reports/AI_USAGE_LOG.md` — the per-milestone AI disclosure, rubric E
 - `tests/test_final_report.py` — rebuilds every figure the report cites from the artifacts
 - `scripts/demo.py` — the live defence demo; `python -m scripts.demo`, ~20s cold start
+- `notebooks/IT113_walkthrough.ipynb` — the notebook half of the stated "notebook-and-script
+  hybrid" environment; imports `src/` and `scripts/` rather than reimplementing them, and is
+  committed with its outputs so a grader need not run it
 
 ## Invariants
 - Every claim traces to a committed run or a cited source. Nothing is written ahead of the evidence for it.
