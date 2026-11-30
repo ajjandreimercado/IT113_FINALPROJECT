@@ -112,3 +112,26 @@ def test_the_report_reader_points_at_reports_and_figures_that_exist(notebook):
     rendered = ROOT / "reports" / "FINAL_REPORT.md"
     assert rendered.name.replace(".md", "") in reader
     assert "read_report()" in reader, "the cell must actually render one, not just define it"
+
+def test_the_report_reader_drops_each_report_title_block(notebook):
+    """read_report starts at the first section, because the notebook's own opening cell
+    already gives the title, the course and our names. It finds that point by the
+    horizontal rule each report closes its front matter with, so this checks every
+    report still has one and that nothing of the front matter survives it.
+    """
+    reader = "".join(code_cells(notebook)[-1]["source"])
+    tree = ast.parse(reader)
+    definition = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "body_of"
+    )
+    namespace: dict = {}
+    exec(compile(ast.Module([definition], []), "<reader>", "exec"), namespace)
+    body_of = namespace["body_of"]
+
+    for report in sorted((ROOT / "reports").glob("*.md")):
+        body = body_of(report.read_text(encoding="utf-8"))
+        assert body.startswith("## "), f"{report.name}: body starts {body[:40]!r}"
+        for leftover in ("**Course:**", "**Authors:**", "**Institution:**", "**Project:**"):
+            assert leftover not in body.split("\n## ")[0], (
+                f"{report.name}: front matter survived the trim ({leftover})"
+            )
