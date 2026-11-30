@@ -8,6 +8,7 @@ rather than growing a second copy of the pipeline.
 
 import ast
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -91,3 +92,23 @@ def test_setup_cell_finds_the_project_by_contents_not_by_folder_name(notebook, t
         shutil.rmtree(tmp_path / folder)
 
     assert find_project(tmp_path) is None, "must report failure rather than guess"
+
+def test_the_report_reader_points_at_reports_and_figures_that_exist(notebook):
+    """The last cell renders our reports inside Colab, naming each one and loading the
+    figures they link from disk. A renamed report or a moved figure would leave the
+    notebook rendering an exception at the very end of a reader's run, so it is checked
+    here instead.
+    """
+    reader = "".join(code_cells(notebook)[-1]["source"])
+    names = re.findall(r'^    "([A-Z_]+)":', reader, re.M)
+    assert len(names) == 6, f"expected six reports in the reader, found {names}"
+
+    for name in names:
+        report = ROOT / "reports" / f"{name}.md"
+        assert report.exists(), f"the reader offers {name}, which is not in reports/"
+        for figure in re.findall(r"^!\[[^\]]*\]\(([^)]+)\)", report.read_text(encoding="utf-8"), re.M):
+            assert (ROOT / figure).exists(), f"{name}.md links a missing figure: {figure}"
+
+    rendered = ROOT / "reports" / "FINAL_REPORT.md"
+    assert rendered.name.replace(".md", "") in reader
+    assert "read_report()" in reader, "the cell must actually render one, not just define it"
