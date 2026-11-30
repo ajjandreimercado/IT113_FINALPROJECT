@@ -6,7 +6,9 @@ outputs for a reader who will not run it, and it keeps calling the project's mod
 rather than growing a second copy of the pipeline.
 """
 
+import ast
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -63,3 +65,29 @@ def test_notebook_is_self_contained_and_portable(notebook):
     source = "\n".join("".join(c["source"]) for c in code_cells(notebook))
     assert "pip install" not in source, "dependencies belong in requirements.txt"
     assert "C:\\" not in source and "/Users/" not in source, "no absolute paths"
+
+def test_setup_cell_finds_the_project_by_contents_not_by_folder_name(notebook, tmp_path):
+    """The clone is named after the repo and the bundle after our own folder, so the
+    setup cell must locate the project by looking for src/corpus.py rather than by
+    expecting a name. This failed once on Colab, where the clone arrives as
+    IT113_FINALPROJECT and the bundle unpacks as IT113_FINAL_PROJECT.
+    """
+    setup = "".join(code_cells(notebook)[0]["source"])
+    tree = ast.parse(setup)
+    definition = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "find_project"
+    )
+    namespace = {"Path": Path}
+    exec(compile(ast.Module([definition], []), "<setup cell>", "exec"), namespace)
+    find_project = namespace["find_project"]
+
+    for folder in ("IT113_FINALPROJECT", "IT113_FINAL_PROJECT", "whatever-they-renamed-it"):
+        content = tmp_path / folder / "src"
+        content.mkdir(parents=True)
+        (content / "corpus.py").touch()
+        assert find_project(tmp_path) == tmp_path / folder
+        shutil.rmtree(tmp_path / folder)
+
+    assert find_project(tmp_path) is None, "must report failure rather than guess"

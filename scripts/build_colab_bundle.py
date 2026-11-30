@@ -3,7 +3,9 @@
     python -m scripts.build_colab_bundle   ->  colab_bundle.zip  (about 10 MB)
 
 The notebook imports `src/` and `scripts/` rather than carrying its own copy of the
-pipeline, so it needs the project around it. This bundles exactly that: the code, the
+pipeline, so it needs the project around it. On Colab it clones the repo to get it;
+this bundle is the offline alternative for a machine that cannot reach GitHub, and
+it also saves the corpus download. It holds exactly what the notebook needs: the code, the
 figures it displays, the raw corpora so Colab need not download 17 MB, and the pinned
 requirements. It deliberately leaves out git history, the brain, tests and the built PDF.
 
@@ -53,8 +55,8 @@ def main() -> None:
     assert size_mb > 5, f"bundle is only {size_mb:.1f} MB; the corpora are probably absent"
 
     print(f"wrote {OUT.name}  ({size_mb:.1f} MB, {len(names)} files)")
-    print("On Colab: open the notebook, run the first cell, and upload this file when")
-    print("it asks. The notebook unpacks it and carries on by itself.")
+    print("The notebook clones the repo on Colab, so this is only needed where that")
+    print("cannot reach GitHub: upload it next to the notebook and it is used instead.")
 
 
 if __name__ == "__main__":
