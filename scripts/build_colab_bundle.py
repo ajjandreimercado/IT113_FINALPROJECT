@@ -53,8 +53,8 @@ def main() -> None:
     assert size_mb > 5, f"bundle is only {size_mb:.1f} MB; the corpora are probably absent"
 
     print(f"wrote {OUT.name}  ({size_mb:.1f} MB, {len(names)} files)")
-    print("Upload it to Colab, then in the first cell:")
-    print("    !unzip -q colab_bundle.zip && cd IT113_FINAL_PROJECT")
+    print("On Colab: open the notebook, run the first cell, and upload this file when")
+    print("it asks. The notebook unpacks it and carries on by itself.")
 
 
 if __name__ == "__main__":
