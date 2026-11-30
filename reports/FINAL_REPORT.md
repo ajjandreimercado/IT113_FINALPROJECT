@@ -755,7 +755,8 @@ defenders *which* indicators fired as in telling them *whether* to block.
 
 ## Appendix A — Reproducibility
 
-The entire study reproduces from a clean checkout with six commands. Random seeds are fixed
+The entire study reproduces from a clean checkout with six commands, and the same pipeline can
+be stepped through interactively in the walkthrough notebook. Random seeds are fixed
 (seed 42) and recorded; two runs on the same input produce the same split and the same model.
 
 | Command | Produces |
@@ -766,6 +767,7 @@ The entire study reproduces from a clean checkout with six commands. Random seed
 | `python -m scripts.train` | Trains all three model variants, writes metrics |
 | `python -m scripts.evaluate` | Confusion matrix, stability, thresholds, error analysis |
 | `python -m scripts.build_report` | Renders this report to the submission PDF |
+| `jupyter notebook notebooks/IT113_walkthrough.ipynb` | Interactive walkthrough of the whole study |
 
 `python -m pytest tests/ -q` runs the test suite, which includes the figure audits that rebuild
 each number cited in this report from the stored artifacts.
@@ -785,6 +787,7 @@ SHA-256 digests and the frozen row counts, which the test suite asserts.
 | `reports/EVALUATION.md` | Full metrics, stability, error analysis, importance mapping |
 | `reports/MITIGATION_STRATEGY.md` | All 17 mitigations, rejected controls, citation provenance |
 | `reports/AI_USAGE_LOG.md` | The detailed AI usage log kept as the work happened |
+| `notebooks/IT113_walkthrough.ipynb` | Interactive walkthrough; imports the project's modules, saved with outputs |
 
 ## Appendix C — References
 
