@@ -122,7 +122,7 @@ def plot_confusion(counts: dict, path: Path) -> None:
     ax.set_yticks([0, 1], ["actually legitimate", "actually phishing"])
     ax.set_title("Held-out confusion matrix (threshold 0.5)")
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -147,7 +147,7 @@ def plot_threshold_curve(actual, scores, chosen: dict, path: Path) -> None:
     ax.legend(loc="lower left")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

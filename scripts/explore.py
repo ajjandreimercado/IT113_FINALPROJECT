@@ -59,7 +59,7 @@ def plot_class_balance(counts, path: Path) -> None:
     ax.set_title("Class balance")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -76,7 +76,7 @@ def plot_length_distribution(frame, path: Path) -> None:
     ax.legend()
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(path, dpi=150)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
