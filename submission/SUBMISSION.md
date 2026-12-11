@@ -29,7 +29,8 @@ The model is not a binary we ship; it is code that rebuilds itself from the publ
 so that every figure in the report can be reproduced rather than taken on trust.
 
 **One click, nothing to install** — opens in Google Colab, fetches the project and the corpora
-itself, and runs end to end in about a minute:
+itself, and runs end to end in about a minute. Reading it there needs no account; running it
+needs a free Google sign-in, because Colab has to attach a machine to run on:
 
 https://colab.research.google.com/github/ajjandreimercado/IT113_FINALPROJECT/blob/main/notebooks/IT113_walkthrough.ipynb
 
